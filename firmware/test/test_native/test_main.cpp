@@ -5,9 +5,11 @@
 
 #include "button.h"
 #include "config.h"
+#include "config_validate.h"
 #include "controller.h"
 #include "led_pattern.h"
 #include "pwm_map.h"
+#include "ruuvi_mac.h"
 #include "ruuvi_rawv2.h"
 
 void setUp(void) {}
@@ -345,6 +347,46 @@ void test_led_pwm_duty(void) {
   TEST_ASSERT_EQUAL_UINT8(42, led_clamp_brightness(42));
 }
 
+void test_mac_specific_filters_other_tags(void) {
+  char locked[18] = "";
+  TEST_ASSERT_TRUE(ruuvi_mac_accept("AA:BB:CC:DD:EE:01", locked, sizeof(locked), "aa:bb:cc:dd:ee:01"));
+  TEST_ASSERT_FALSE(ruuvi_mac_accept("AA:BB:CC:DD:EE:01", locked, sizeof(locked), "AA:BB:CC:DD:EE:02"));
+  TEST_ASSERT_EQUAL_STRING("", locked);
+}
+
+void test_mac_zero_locks_onto_first_valid_tag(void) {
+  char locked[18] = "";
+  TEST_ASSERT_TRUE(ruuvi_mac_accept("00:00:00:00:00:00", locked, sizeof(locked), "11:22:33:44:55:66"));
+  TEST_ASSERT_EQUAL_STRING("11:22:33:44:55:66", locked);
+  TEST_ASSERT_FALSE(ruuvi_mac_accept("00:00:00:00:00:00", locked, sizeof(locked), "AA:BB:CC:DD:EE:FF"));
+  TEST_ASSERT_EQUAL_STRING("11:22:33:44:55:66", locked);
+  TEST_ASSERT_TRUE(ruuvi_mac_accept("00:00:00:00:00:00", locked, sizeof(locked), "11:22:33:44:55:66"));
+}
+
+void test_config_bounds_validation(void) {
+  TEST_ASSERT_TRUE(config_setpoint_valid(-20.0f));
+  TEST_ASSERT_TRUE(config_setpoint_valid(60.0f));
+  TEST_ASSERT_TRUE(config_setpoint_valid(37.0f));
+  TEST_ASSERT_FALSE(config_setpoint_valid(-20.1f));
+  TEST_ASSERT_FALSE(config_setpoint_valid(60.1f));
+
+  TEST_ASSERT_TRUE(config_hysteresis_valid(0.5f));
+  TEST_ASSERT_TRUE(config_hysteresis_valid(10.0f));
+  TEST_ASSERT_FALSE(config_hysteresis_valid(0.49f));
+  TEST_ASSERT_FALSE(config_hysteresis_valid(10.1f));
+  TEST_ASSERT_FALSE(config_hysteresis_valid(0.2f));
+
+  TEST_ASSERT_TRUE(config_led_brightness_valid(5));
+  TEST_ASSERT_TRUE(config_led_brightness_valid(100));
+  TEST_ASSERT_FALSE(config_led_brightness_valid(4));
+  TEST_ASSERT_FALSE(config_led_brightness_valid(101));
+
+  TEST_ASSERT_TRUE(api_token_authorized("", "anything"));
+  TEST_ASSERT_TRUE(api_token_authorized("boat-token", "boat-token"));
+  TEST_ASSERT_FALSE(api_token_authorized("boat-token", "nope"));
+  TEST_ASSERT_FALSE(api_token_authorized("boat-token", ""));
+}
+
 int main(int argc, char** argv) {
   (void)argc;
   (void)argv;
@@ -364,5 +406,8 @@ int main(int argc, char** argv) {
   RUN_TEST(test_button_press_timing);
   RUN_TEST(test_led_patterns);
   RUN_TEST(test_led_pwm_duty);
+  RUN_TEST(test_mac_specific_filters_other_tags);
+  RUN_TEST(test_mac_zero_locks_onto_first_valid_tag);
+  RUN_TEST(test_config_bounds_validation);
   return UNITY_END();
 }

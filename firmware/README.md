@@ -8,21 +8,24 @@ The board pin map comes from `hardware/kicad/carrier-v1.kicad_sch`. GPIO25 is re
 
 The external LED button is still in the firmware. It is a 3-6 V angel-ring switch on the 4-pin `J8` header. GPIO14 drives the LED through a low-side `MMBT3904` PWM switch, so the firmware can dim and breathe the ring instead of just slamming it on and off.
 
-J8 wiring:
+The usual 16 mm APIELE switch is a 5-wire part. J8 only has 4 pins. Wire it like this:
 
 - Pin 1: +5V, red
 - Pin 2: LED-, black
 - Pin 3: BTN, blue
 - Pin 4: GND, green
-- Yellow: not connected, cap it off
+- Yellow: the 5th NC wire. Leave it capped and unused. It does not land on J8.
 
-GPIO27 reads the blue button wire with the internal pull-up. GPIO14 PWM at 1 kHz feeds the MMBT3904 base. When the transistor is on, it sinks the black LED- wire.
+GPIO27 reads the blue button wire. carrier-v1 already has the real pull-up and filter on that pin: `R8` is 10 kohm to 3V3, `C3` is 100 nF debounce to GND, and `R9` is 1 kohm in series into GPIO27. The firmware uses plain `INPUT`. The ESP32 internal pull-up is only a redundant backup if you ever run a bare DevKit with no carrier board.
+
+GPIO14 PWM at 1 kHz feeds the MMBT3904 base. When the transistor is on, it sinks the black LED- wire.
 
 Set `ENABLE_EXT_BUTTON` and `ENABLE_STATUS_LED` to 0 in `include/config.h` if you skip the button.
 
 Button presses:
 
 - Short press, under 1.5 s: toggle Boost at 3,500 RPM
+- Dead zone, 1.5 s to 3.0 s: nothing happens. That gap is on purpose so a sloppy Boost press does not fall into Defrost
 - Long press, 3.0 s or more: toggle Defrost / Force-Off. K1 stays on and PWM stays at 0% so the compressor stays off for a manual defrost
 - Very long press, 8.0 s or more: toggle Fail-Safe Bypass. K1 drops out and the stock thermostat takes over
 
@@ -48,6 +51,10 @@ Q2 is an open-collector NPN from T to C. The `101N0212` speed loop is inverted f
 
 The default table is 2000/100%, 2500/72%, 3000/44%, 3500/16%. Tune those numbers on the boat from the web UI or `POST /api/config` if your measured RPMs land a bit off.
 
+The Secop `101N0212` always runs its own built-in 2,500 RPM startup ramp for at least 30 seconds after the compressor starts. PWM speed commands do not take over until that ramp finishes, so do not expect 2,000 or 3,500 RPM in the first half minute.
+
+On boot, GPIO25, GPIO26, and GPIO14 go LOW first. After that the firmware attaches LEDC and only uses `ledcWrite()` on the PWM pins. Calling `pinMode()` on those pins later would detach LEDC on this Arduino core, and then Q2 and Q3 would stop seeing PWM.
+
 ## Fail-safes
 
 On boot, GPIO25 and GPIO26 go LOW as the first thing in `setup()`. The relay stays released until the first valid RuuviTag packet arrives.
@@ -55,6 +62,8 @@ On boot, GPIO25 and GPIO26 go LOW as the first thing in `setup()`. The relay sta
 If no valid packet shows up for 10 minutes, the firmware drops K1 and sets PWM to 0% so the factory thermostat takes over. That timeout lives in config and NVS.
 
 The hardware task watchdog is 15 s. If the firmware hangs, the ESP32 resets and R3, the 10k pulldown on GPIO25, keeps K1 released.
+
+ArduinoOTA pauses that watchdog for the flash, drops K1, and sets PWM to 0% so the factory thermostat is in charge while the upload runs. If the upload fails, the watchdog is armed again.
 
 Boost runs at 3,500 RPM until the box hits setpoint minus 1.5 F, or 60 minutes, then it returns to normal. Defrost holds for at most 4 hours.
 
@@ -72,7 +81,9 @@ pio run -e esp32dev -t upload
 
 Host tests can also be built after PlatformIO has fetched Unity, or just use `pio test -e native`.
 
-Copy `include/secrets.h.example` to `include/secrets.h` and put your Wi-Fi SSID, password, and RuuviTag MAC in that local file. `secrets.h` is gitignored. Leave the MAC as `00:00:00:00:00:00` if you want the controller to lock onto the first RAWv2 tag it hears, then save the real MAC from the web page.
+Copy `include/secrets.h.example` to `include/secrets.h` and put your Wi-Fi SSID, password, and RuuviTag MAC in that local file. `secrets.h` is gitignored. Leave the MAC as `00:00:00:00:00:00` if you want the controller to lock onto the first RAWv2 tag it hears. After that it ignores every other tag. `GET /api/status` shows `ruuvi_locked_mac` so you can copy the real MAC into the web page or `secrets.h`.
+
+Optional `API_TOKEN` in `secrets.h` locks the POST endpoints. Leave it empty for an open LAN. When it is set, send the same value as header `X-API-Token`, header `token`, or query `token=`. The web page has a token box for that.
 
 Board target is `esp32dev` for the ELEGOO `EL-SM-012` 30-pin ESP-WROOM-32.
 
@@ -80,7 +91,7 @@ Board target is `esp32dev` for the ELEGOO `EL-SM-012` 30-pin ESP-WROOM-32.
 
 Wi-Fi reconnect is non-blocking. BLE scanning, the button, and compressor control keep running if the access point is gone.
 
-Once it joins, open `http://<esp-ip>/` for a compact status page. JSON lives at:
+Once it joins, open `http://<esp-ip>/` for a compact status page. The page polls `/api/status` every 3 seconds and only updates the status readout, so it will not wipe the form while you are typing. JSON lives at:
 
 - `GET /api/status`
 - `POST /api/boost`
@@ -88,6 +99,8 @@ Once it joins, open `http://<esp-ip>/` for a compact status page. JSON lives at:
 - `POST /api/failsafe`
 - `POST /api/normal`
 - `POST /api/config` with setpoint, hysteresis, profile, Ruuvi MAC, PWM calibration, `led_brightness_pct`, and `night_dim`
+
+`POST /api/config` rejects bad numbers with HTTP 400. Setpoint has to sit between -20.0 F and 60.0 F. Hysteresis has to sit between 0.5 F and 10.0 F. LED brightness has to sit between 5 and 100.
 
 ArduinoOTA is on. Put an optional password in `secrets.h`.
 
