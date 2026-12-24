@@ -145,3 +145,15 @@ component J_SOCKET_1X15:
     pin 13
     pin 14
     pin 15
+
+component J_XH_4P:
+    """4-pin JST XH header 2.5 mm vertical top entry, 0.95 mm drill | JST B4B-XH-A(LF)(SN) | LCSC C144395
+    1 = +5V (LED+ red), 2 = LED_K (LED- black), 3 = BTN (NO blue), 4 = GND (COM green)"""
+    trait is_atomic_part<manufacturer="JST", partnumber="B4B-XH-A(LF)(SN)", footprint="JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C144395", manufacturer="JST", partno="B4B-XH-A(LF)(SN)">
+    trait has_designator_prefix<prefix="J">
+    pin 1
+    pin 2
+    pin 3
+    pin 4
+

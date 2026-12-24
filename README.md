@@ -20,6 +20,8 @@ K1 is an Omron `G6K-2F-Y-DC5` DPDT relay with gold contacts. When the coil is of
 
 Q2 is an `MMBT3904` open-collector NPN. It switches T to C with inverted 5 kHz PWM. 100% duty is 2,000 RPM. Low duty is 3,500 RPM Boost. That inverted polarity matches how the `101N0212` reads the T-C current.
 
+The board is now 25 placed parts (13 unique LCSC parts). The new bits are a 4-pin JST-XH `J8` connector (`B4B-XH-A`, `C144395`) and `Q3` (`MMBT3904`), a low-side 5 V PWM driver for a remote 3-6 V illuminated angel-ring momentary pushbutton. Pinout is `1=+5V Red`, `2=LED- Black`, `3=BTN Blue` to `GPIO27` with a 3.3 V pull-up and debounce, `4=GND Green`.
+
 ## Wiring
 
 This is a zero-cut inline install with 4.8 mm spades.
@@ -30,6 +32,8 @@ J3 goes to the factory thermostat loop. On the Vitrifrigo DW180.2RF, the white w
 
 J1 is the isolated 5 V from the MEAN WELL.
 
+J8 is the remote angel-ring button. Plug the 4-pin XH cable in with pin 1 toward the left of the board as silkscreened: red `+5V`, black `LED-`, blue `BTN`, green `GND`.
+
 Safety note: disconnect J1 and J2 before you plug a laptop into the USB-C port. When K1 is energized, board GND is tied to boat battery negative (`SECOP C`).
 
 ## Other open-source BD35 controllers
@@ -38,12 +42,12 @@ A few people already did the hard part of proving this compressor can be driven 
 
 [AK-Homberger/BD35F-FridgeController](https://github.com/AK-Homberger/BD35F-FridgeController) is an ESP8266 project that helped prove the NPN + 5 kHz PWM T to C drive method. This board is different in a few ways: plug-in ESP32 for direct BLE RuuviTag sensing, a gold-contact mechanical fail-safe relay back to the stock thermostat, and isolated off-board MEAN WELL `DDR-15G-5` power.
 
-[phorton1/Arduino-boat-fridgeController](https://github.com/phorton1/Arduino-boat-fridgeController) is an ESP32 controller with wired DS18B20 probes, two home-milled boards, and a manual override switch. It also proved the NPN + 5 kHz PWM drive. Here the cavity sensors are wireless BLE RuuviTag Pro units, so you do not drill into the fridge box. Fail-safe back to the stock thermostat is automatic on power loss or a crash. And it is a single 18-part JLCPCB-assembled 2-layer board.
+[phorton1/Arduino-boat-fridgeController](https://github.com/phorton1/Arduino-boat-fridgeController) is an ESP32 controller with wired DS18B20 probes, two home-milled boards, and a manual override switch. It also proved the NPN + 5 kHz PWM drive. Here the cavity sensors are wireless BLE RuuviTag Pro units, so you do not drill into the fridge box. Fail-safe back to the stock thermostat is automatic on power loss or a crash. And it is a single 25-part JLCPCB-assembled 2-layer board.
 
 [askpatrickw/ESPHOME-BD35-Controller](https://github.com/askpatrickw/ESPHOME-BD35-Controller) is an ESPHome / Home Assistant setup. This one is meant to run standalone without Home Assistant. The speed stage is a verified saturated NPN plus a DPDT fail-safe relay, instead of an opto or direct-GPIO setup. PWM polarity is inverted 5 kHz, aligned with the Secop `101N0212`.
 
 ## Where this actually is
 
-Hardware rev 1, pre-fab. KiCad ERC came back 0/0, DRC had 0 violations, the parts were checked against manufacturer datasheets, and Atopile did an independent netlist and numeric check in `hardware/atopile/`.
+Hardware rev 1, pre-fab, now with the J8 button/LED update. KiCad ERC came back 0/0, DRC had 0 violations, the parts were checked against manufacturer datasheets, and Atopile did an independent netlist and numeric check in `hardware/atopile/`. Before ordering, check J8 orientation in JLCPCB's live 3D preview.
 
-Firmware lives in [firmware/](firmware/). It is a PlatformIO project for the ELEGOO ESP32 DevKit, with BLE RuuviTag sensing, inverted 5 kHz speed PWM, fail-safe relay control, a local web UI, and a 3-6 V angel-ring button on J8. GPIO27 reads the button. GPIO14 PWMs the ring LED through a low-side MMBT3904 for Boost, Defrost, idle glow, and fault flash.
+Firmware lives in [firmware/](firmware/), and that code is already on `main`. It is a PlatformIO project for the ELEGOO ESP32 DevKit, with BLE RuuviTag sensing, inverted 5 kHz speed PWM, fail-safe relay control, a local web UI, and a 3-6 V angel-ring button on J8. GPIO27 reads the button. GPIO14 PWMs the ring LED through Q3 for Boost, Defrost, idle glow, and fault flash.

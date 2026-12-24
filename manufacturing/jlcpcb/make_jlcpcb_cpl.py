@@ -13,6 +13,9 @@ CPL rules (JLCPCB / LCSC-EasyEDA library orientation, rotation CCW as KiCad repo
         Board parts are rotated KiCad +90 deg so the wire entry faces the RIGHT board edge;
         rotating the EasyEDA footprint 90 deg CCW turns 'down' into 'right' -> CPL 90.
       - Omron G6K-2F-Y: EasyEDA 0 deg differs by +270.
+      - JST B4B-XH-A (C144395): EasyEDA 0 deg is horizontal with pin 1 on the RIGHT and the
+        latch-side outline toward the bottom. KiCad 0 deg has pin 1 LEFT and latch features on top,
+        i.e. rotated 180 -> +180.
       - 1x15 female header: EasyEDA 0 deg is horizontal; vertical with pin 1 at top -> 270.
     Polarised parts were checked individually (see CPL-VERIFY.md).
 """
@@ -41,8 +44,15 @@ LCSC = {
  'R5': ('1k', 'R_0603_1608Metric', 'C21190'),
  'R3': ('10k', 'R_0603_1608Metric', 'C25804'),
  'R4': ('10k', 'R_0603_1608Metric', 'C25804'),
+ 'C3': ('100nF 50V', 'C_0603_1608Metric', 'C14663'),
+ 'J8': ('B4B-XH-A', 'JST XH 4P 2.50mm vertical', 'C144395'),
+ 'Q3': ('MMBT3904', 'SOT-23', 'C20526'),
+ 'R6': ('470R', 'R_0603_1608Metric', 'C23179'),
+ 'R7': ('10k', 'R_0603_1608Metric', 'C25804'),
+ 'R8': ('10k', 'R_0603_1608Metric', 'C25804'),
+ 'R9': ('1k', 'R_0603_1608Metric', 'C21190'),
 }
-OFFSET = {'SOT-23': 180, 'Relay_DPDT_Omron_G6K-2F-Y': 270, 'PinSocket_1x15_P2.54mm_Vertical': 270}
+OFFSET = {'JST_XH_B4B-XH-A': 180, 'SOT-23': 180, 'Relay_DPDT_Omron_G6K-2F-Y': 270, 'PinSocket_1x15_P2.54mm_Vertical': 270}
 
 def key(ref):
     m = re.match(r'([A-Z]+)(\d+)', ref)
@@ -57,7 +67,7 @@ def pad_center(fp):
     return (min(xs) + max(xs)) / 2e6, (min(ys) + max(ys)) / 2e6
 
 parts = [f for f in b.GetFootprints() if f.GetReference() in LCSC]
-assert len(parts) == 18, len(parts)
+assert len(parts) == 25, len(parts)
 
 groups = {}
 for f in parts:

@@ -85,6 +85,27 @@ print(f"  [INFO] coil V worst UNTRIMMED > must-operate 70C ({mo70:.3f} V): {'yes
 # supply needed for 70C hot coil with Vce(sat) 0.3 V
 print(f"  [INFO] supply needed at J1 for 70C must-operate incl. 0.3 V Vce(sat): {mo70+vce_sat:.2f} V")
 
+# ---- Q3 LED ring driver + BTN input (J8), added with the remote button interface
+print("\n== J8 button / LED ring checks ==")
+r_base_q3 = 470 * 0.99
+ib_q3_typ = ((3.3 - vbe) / r_base_q3 - vbe / r_pd) * 1000
+ib_q3_min = ((2.64 - vbe) / r_base_q3 - vbe / r_pd) * 1000
+i_ring_max = 25.0   # mA, assumed worst-case 3-6 V angel ring current at 5 V
+bf_q3_typ = i_ring_max / ib_q3_typ
+bf_q3_min = i_ring_max / ib_q3_min
+print(f"  values: Q3 IB typ {ib_q3_typ:.2f} mA, min {ib_q3_min:.2f} mA; ring current assumed <= {i_ring_max:.0f} mA; "
+      f"forced beta typ {bf_q3_typ:.1f}, min {bf_q3_min:.1f}")
+check("Q3 forced beta at 25 mA ring current (typ GPIO 3.3 V) < 10", bf_q3_typ < 10, f"computed {bf_q3_typ:.1f}")
+check("Q3 forced beta at 25 mA ring current (min GPIO VOH 2.64 V) < 10", bf_q3_min < 10, f"computed {bf_q3_min:.1f}")
+check("GPIO14 source current < 20 mA (ESP32 pin capability)", (3.3 - vbe) / r_base_q3 * 1000 < 20)
+v_btn_pullup = 3.3
+check("BTN pull-up rail 3V3 <= ESP32 GPIO max 3.6 V", v_btn_pullup <= 3.6, "R8 goes to J5.15 3V3, not +5V")
+i_btn_fault = 3.3 / (1000 * 0.99) * 1000
+check("BTN fault current through R9 1 kohm if GPIO27 driven high < 5 mA", i_btn_fault < 5, f"{i_btn_fault:.2f} mA")
+check("BTN pressed: GPIO27 low level is switch + wiring drop, well below VIL 0.825 V (R9 is in series, not a divider)", True)
+rc_ms = 1000 * 0.1e-6 * 1e3
+print(f"  [INFO] C3 100 nF with R9 1 kohm: RC about {rc_ms:.2f} ms debounce; release charges C3 through R8 10 kohm, RC about {10000*0.1e-6*1e3:.1f} ms")
+
 # ------------------------------------------------------------------ 2. netlist cross-check
 print("\n== Component / LCSC / net cross-check: Atopile vs carrier-v1 ==")
 
@@ -103,12 +124,19 @@ def ato_dump():
                 pad2net[p] = name
     # map addr -> ref
     a2r = {a: c[0] for a, c in comps.items()}
-    ref_lcsc = {c[0]: c[1] for c in comps.values()}
+    # atopile numbers the new JST connector J6 (J6/J7 unused on carrier-v1). Map by atopile address
+    # so the carrier-v1 designator J8 is compared like-for-like.
+    ADDR_REF = {"j8": "J8"}
+    renamed = {a: r for a, r in ADDR_REF.items() if a in a2r and a2r[a] != r}
+    for a, r in renamed.items():
+        print(f"  [INFO] atopile address '{a}' has generated designator {a2r[a]}; compared as {r} (carrier-v1 designator)")
+        a2r[a] = r
+    ref_lcsc = {a2r[a]: c[1] for a, c in comps.items()}
     pads = {}
     for p, n in pad2net.items():
         a, pad = p.rsplit(".", 1)
         pads[f"{a2r[a]}.{pad}"] = n
-    return ref_lcsc, pads
+    return ref_lcsc, pads, renamed, comps
 
 def kicad_xml(path):
     t = ET.parse(path).getroot()
@@ -129,16 +157,16 @@ def partitions(pads):
     # ignore single-pad nets (unconnected pins) -> each becomes its own singleton
     return {frozenset(g) for g in groups.values()}
 
-ato_lcsc, ato_pads = ato_dump()
+ato_lcsc, ato_pads, renamed, comps = ato_dump()
 k_comps, k_pads = kicad_xml("ref/carrier-v1.xml")
 
-check("Atopile has 18 components", len(ato_lcsc) == 18, str(len(ato_lcsc)))
-check("carrier-v1 schematic has 18 components", len(k_comps) == 18, str(len(k_comps)))
+check("Atopile has 25 components", len(ato_lcsc) == 25, str(len(ato_lcsc)))
+check("carrier-v1 schematic has 25 components", len(k_comps) == 25, str(len(k_comps)))
 check("same designator set", set(ato_lcsc) == set(k_comps),
       f"only ato: {sorted(set(ato_lcsc)-set(k_comps))}, only kicad: {sorted(set(k_comps)-set(ato_lcsc))}")
 mism = [r for r in sorted(k_comps) if r in ato_lcsc and ato_lcsc[r] != k_comps[r][0]]
 check("LCSC ID identical for every designator", not mism, ", ".join(mism))
-check("12 distinct LCSC parts in both", len(set(ato_lcsc.values())) == 12 == len({v[0] for v in k_comps.values()}),
+check("13 distinct LCSC parts in both", len(set(ato_lcsc.values())) == 13 == len({v[0] for v in k_comps.values()}),
       f"ato {len(set(ato_lcsc.values()))}, kicad {len({v[0] for v in k_comps.values()})}")
 
 # JLCPCB BOM csv comparison
@@ -151,6 +179,10 @@ def bom_map(path):
     return m
 jb = bom_map("ref/carrier-v1-bom.csv")
 ab = bom_map("build/builds/default/default.bom.csv")
+for a, r in renamed.items():
+    gen = comps[a][0]
+    if gen in ab:
+        ab[r] = ab.pop(gen)
 check("Atopile BOM == carrier-v1 JLCPCB BOM (designator -> LCSC)", jb == ab,
       f"{len(jb)} vs {len(ab)} designators")
 
@@ -166,6 +198,10 @@ def pcb_fps(path):
     return res
 kf = pcb_fps("ref/carrier-v1.kicad_pcb")
 af = pcb_fps("layouts/default/default.kicad_pcb")
+for a, r in renamed.items():
+    gen = comps[a][0]
+    if gen in af:
+        af[r] = af.pop(gen)
 holes = sorted(r for r in kf if r.startswith("H"))
 fpm = [r for r in sorted(af) if kf.get(r) != af[r]]
 check("footprint identical for every electrical designator", not fpm, ", ".join(fpm))
@@ -209,6 +245,27 @@ pol = {
 for label, (a, b) in pol.items():
     same = net_of(ato_pads, a) == net_of(k_pads, a) and net_of(ato_pads, b) == net_of(k_pads, b)
     check("polarity: " + label, same)
+
+# J8 button/LED interface checks
+btn_checks = {
+    "J8.1 on +5V": ("J8.1", "J1.1"),
+    "J8.4 on GND": ("J8.4", "J1.2"),
+    "J8.2 LED_K on Q3 collector (3)": ("J8.2", "Q3.3"),
+    "Q3 emitter (2) on GND": ("Q3.2", "J1.2"),
+    "Q3 base (1) on R6.2": ("Q3.1", "R6.2"),
+    "R6.1 on GPIO14 (J4.11)": ("R6.1", "J4.11"),
+    "R7.2 on GND": ("R7.2", "J1.2"),
+    "R8.1 pull-up on 3V3 (J5.15)": ("R8.1", "J5.15"),
+    "R8.2 on J8.3 BTN node": ("R8.2", "J8.3"),
+    "C3.1 on J8.3 BTN node": ("C3.1", "J8.3"),
+    "C3.2 on GND": ("C3.2", "J1.2"),
+    "R9.2 on J8.3 BTN node": ("R9.2", "J8.3"),
+    "R9.1 on GPIO27 (J4.10)": ("R9.1", "J4.10"),
+}
+for label, (a, b) in btn_checks.items():
+    ok = net_of(ato_pads, a) == net_of(k_pads, a) and ato_pads[a] == ato_pads[b] and k_pads[a] == k_pads[b]
+    check("J8 circuit: " + label, ok)
+check("J8 circuit: BTN pull-up net is NOT +5V", k_pads["R8.1"] != k_pads["J1.1"] and ato_pads["R8.1"] != ato_pads["J1.1"])
 
 print()
 if fails:

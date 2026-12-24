@@ -1,7 +1,8 @@
 """S/V A Ten - ESP32 DevKit carrier board carrier-v1, re-expressed in Atopile for cross-checking.
 
 Plug-in 30-pin ESP32 DevKit (J4 left row, J5 right row), one Omron G6K-2F-Y DPDT gold-contact
-fail-safe relay K1 and an NPN 5 kHz PWM speed stage Q2. 12 V marine power stays off-board in the
+fail-safe relay K1, an NPN 5 kHz PWM speed stage Q2, and a 4-pin JST XH
+connector J8 for the remote 3-6 V angel-ring button/LED with low-side PWM driver Q3. 12 V marine power stays off-board in the
 isolated MEAN WELL DDR-15G-5.
 
 K1 de-energised (fail-safe): COM1-NC1 = SECOP_T -> THERM_T, COM2-NC2 = SECOP_C -> THERM_C.
@@ -19,17 +20,20 @@ from "parts.ato" import Q_MMBT3904
 from "parts.ato" import K_G6K_2F_Y_DC5
 from "parts.ato" import J_TB_2P_508
 from "parts.ato" import J_SOCKET_1X15
+from "parts.ato" import J_XH_4P
 from "checks.ato" import ConstraintChecks
+from "checks.ato" import J8ButtonLedChecks
 
 module CarrierV1:
     checks = new ConstraintChecks
+    j8checks = new J8ButtonLedChecks
 
     # ---- connectors
     j1 = new J_TB_2P_508      # 1 = +5V IN, 2 = GND
     j2 = new J_TB_2P_508      # 1 = SECOP T, 2 = SECOP C
     j3 = new J_TB_2P_508      # 1 = THERM T, 2 = THERM C
-    j4 = new J_SOCKET_1X15    # left DevKit row: 1 EN ... 8 GPIO25, 9 GPIO26, 14 GND, 15 VIN
-    j5 = new J_SOCKET_1X15    # right DevKit row: 1 D23 ... 14 GND, 15 3V3 (NC)
+    j4 = new J_SOCKET_1X15    # left DevKit row: 1 EN ... 8 GPIO25, 9 GPIO26, 10 GPIO27 (BTN), 11 GPIO14 (LED_PWM), 14 GND, 15 VIN
+    j5 = new J_SOCKET_1X15    # right DevKit row: 1 D23 ... 14 GND, 15 3V3 (feeds R8)
 
     # ---- relay and drivers
     k1 = new K_G6K_2F_Y_DC5
@@ -50,6 +54,15 @@ module CarrierV1:
     c1 = new C_100U_16V
     c2 = new C_100N_50V
 
+    # ---- remote cabinet button + LED ring (J8, 3-6 V 16 mm angel-ring switch)
+    j8 = new J_XH_4P        # 1 +5V, 2 LED_K, 3 BTN, 4 GND
+    q3 = new Q_MMBT3904       # low-side PWM LED driver
+    r6 = new R_470R           # GPIO14 -> Q3 base
+    r7 = new R_10K            # Q3 base pulldown (LED off in reset)
+    r8 = new R_10K            # BTN pull-up to 3V3 (GPIO27 is 3.3 V only)
+    r9 = new R_1K             # BTN series protection to GPIO27
+    c3 = new C_100N_50V       # BTN debounce to GND
+
     # ---- nets
     signal p5v
     signal gnd
@@ -64,6 +77,12 @@ module CarrierV1:
     signal led_a
     signal q1_b
     signal q2_b
+    signal p3v3
+    signal btn
+    signal led_pwm
+    signal led_k
+    signal q3_b
+    signal btn_sw
 
     # J1 +5V IN / GND
     j1.1 ~ p5v
@@ -123,3 +142,25 @@ module CarrierV1:
     k1.com2 ~ secop_c
     k1.nc2 ~ therm_c
     k1.no2 ~ gnd
+
+    # J8 remote button / LED
+    j8.1 ~ p5v
+    j8.2 ~ led_k
+    j8.3 ~ btn_sw
+    j8.4 ~ gnd
+    j5.15 ~ p3v3
+    r8.1 ~ p3v3
+    r8.2 ~ btn_sw
+    c3.1 ~ btn_sw
+    c3.2 ~ gnd
+    r9.2 ~ btn_sw
+    r9.1 ~ btn
+    j4.10 ~ btn       # GPIO27
+    j4.11 ~ led_pwm   # GPIO14
+    led_pwm ~ r6.1
+    r6.2 ~ q3_b
+    q3_b ~ q3.b
+    q3_b ~ r7.1
+    r7.2 ~ gnd
+    q3.e ~ gnd
+    q3.c ~ led_k

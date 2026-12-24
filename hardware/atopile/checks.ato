@@ -116,3 +116,35 @@ module ConstraintChecks:
     i_b_q2_min = (v_gpio_high_min - v_q_vbe_on) / r_base_q2 - v_q_vbe_on / r_pulldown
     beta_forced_q2 = i_secop_t_max / i_b_q2_min
     assert beta_forced_q2 < beta_sat_spec
+
+module J8ButtonLedChecks:
+    """Remote 3-6 V angel-ring button/LED on J8. Numeric truth is evaluated by tools_verify.py."""
+    v_gpio_high_typ: V
+    v_gpio_high_min: V
+    v_q_vbe_on: V
+    r_base_q3: ohm
+    r_pulldown: ohm
+    i_ring_max: A
+    i_b_q3_typ: A
+    i_b_q3_min: A
+    beta_forced_q3_typ: dimensionless
+    beta_forced_q3_min: dimensionless
+    v_btn_pullup: V
+    v_gpio_abs_max: V
+
+    v_gpio_high_typ = 3.3V
+    v_gpio_high_min = 2.64V
+    v_q_vbe_on = 0.75V
+    r_base_q3 = 470ohm * 0.99      # R6
+    r_pulldown = 10kohm * 0.99     # R7
+    i_ring_max = 25mA              # assumed worst case for the 3-6 V ring at 5 V
+    i_b_q3_typ = (v_gpio_high_typ - v_q_vbe_on) / r_base_q3 - v_q_vbe_on / r_pulldown
+    i_b_q3_min = (v_gpio_high_min - v_q_vbe_on) / r_base_q3 - v_q_vbe_on / r_pulldown
+    beta_forced_q3_typ = i_ring_max / i_b_q3_typ
+    beta_forced_q3_min = i_ring_max / i_b_q3_min
+    assert beta_forced_q3_typ < 10
+    assert beta_forced_q3_min < 10
+
+    v_btn_pullup = 3.3V            # R8 pull-up goes to J5.15 3V3, never +5V
+    v_gpio_abs_max = 3.6V
+    assert v_btn_pullup <= v_gpio_abs_max

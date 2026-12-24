@@ -9,17 +9,18 @@ Board footprint data is taken from `carrier-v1.kicad_pcb` after the audit fixes.
 | Ref | Manufacturer / MPN | LCSC | Stock | Library | Land pattern / drill: manufacturer vs board | Verdict |
 |---|---|---|---|---|---|---|
 | K1 | Omron G6K-2F-Y DC5 | C326376 | 2,321 | Extended | Omron mounting pads 1.8 x 0.8 mm, row spacing 7.0 mm, 3.2 / 2.2 / 2.2 mm pitch; board pads 1.8 x 0.8, same pitch | Match |
-| Q1, Q2 | Jiangsu Changjing MMBT3904 | C20526 | 3,156,189 | Basic | SOT-23 standard land; board KiCad SOT-23 | OK |
+| Q1, Q2, Q3 | Jiangsu Changjing MMBT3904 | C20526 | 3,154,910 | Basic | SOT-23 standard land; board KiCad SOT-23 | OK |
 | D1 | "ST(Semtech)" 1N4148W (LCSC brand field) | C81598 | 2,731,652 | Basic | SOD-123 standard land; board KiCad D_SOD-123 | OK |
 | D2 | Hubei KENTO KT-0805G green | C2297 | 3,119,634 | Basic | KENTO pads 1.41 x 1.00 mm, gap 0.93; board pads 0.975 x 1.40, gap 0.90 | Close, OK |
 | D3 | MDD (Microdiode) SMAJ6.0A | C364284 | 162,054 | Extended | MDD suggested pad: 1.52 x 1.68 mm, 3.93 mm centre spacing; board KiCad D_SMA 2.5 x 1.8 mm, 4.0 mm spacing | OK (KiCad IPC land is a bit larger, standard for SMA) |
-| R1 | UNI-ROYAL 0603WAF4700T5E 470 ohm 1% | C23179 | 4,476,940 | Basic | Uniroyal 0603 recommended pads 0.8 x 0.9 mm; board 0.8 x 0.95 | Match |
-| R2, R5 | Uniroyal 0603WAF1001T5E 1 kohm 1% | C21190 | 29,814,602 | Basic | Uniroyal 0603 recommended pads 0.8 x 0.9 mm; board 0.8 x 0.95 | Match |
-| R3, R4 | Uniroyal 0603WAF1002T5E 10 kohm 1% | C25804 | 45,323,551 | Basic | Same as above | Match |
+| R1, R6 | UNI-ROYAL 0603WAF4700T5E 470 ohm 1% | C23179 | 4,470,361 | Basic | Uniroyal 0603 recommended pads 0.8 x 0.9 mm; board 0.8 x 0.95 | Match |
+| R2, R5, R9 | Uniroyal 0603WAF1001T5E 1 kohm 1% | C21190 | 29,804,273 | Basic | Uniroyal 0603 recommended pads 0.8 x 0.9 mm; board 0.8 x 0.95 | Match |
+| R3, R4, R7, R8 | Uniroyal 0603WAF1002T5E 10 kohm 1% | C25804 | 45,359,564 | Basic | Same as above | Match |
 | C1 | KNSCHA RVT100UF16V67RV0016 100 uF 16 V | C2887276 | 592,253 | Extended | KNSCHA dia 6.3 land: X 1.6, Y 3.5, gap a 2.1; board pads 3.5 x 1.6, gap 2.1 | Exact match |
-| C2 | YAGEO CC0603KRX7R9BB104 100 nF 50 V X7R | C14663 | 31,802,121 | Basic | 0603 standard land | OK, X7R confirmed |
+| C2, C3 | YAGEO CC0603KRX7R9BB104 100 nF 50 V X7R | C14663 | 32,439,974 | Basic | 0603 standard land | OK, X7R confirmed |
 | J1-J3 | Ningbo Kangnex WJ500V-5.08-2P | C8465 | 256,713 | Extended | Kangnex PCB layout: 5.08 mm pitch, hole dia 1.50 mm; board 5.08 mm pitch, 1.50 mm drill, 2.8 mm pads | Exact match |
 | J4, J5 | Megastar ZX-PM2.54-1-15PY | C7499333 | 21,305 | Extended | Megastar recommended PCB hole dia 1.02 mm, 2.54 mm pitch, pin 0.64 x 0.40; board now **1.05 mm drill**, 1.7 mm pads | Follows recommendation (see note) |
+| J8 | JST B4B-XH-A(LF)(SN) | C144395 | 339,612 | Extended | JST XH top entry, 3+ circuits: hole dia 0.9 +0.1/-0 mm, pitch 2.5 mm; board KiCad JST_XH_B4B-XH-A drill 0.95 mm, pad 1.7 x 1.95, pitch 2.5; EasyEDA hole 1.0 mm, pad 1.7 | Match |
 | off-board | MEAN WELL DDR-15G-5 | - | - | - | DIN rail module | See below |
 | off-board | ELEGOO EL-SM-012 30-pin ESP32 DevKit | - | - | - | 25.64 mm row spacing per ELEGOO manual | See nuance |
 
@@ -51,4 +52,16 @@ Board footprint data is taken from `carrier-v1.kicad_pcb` after the audit fixes.
 
 ## CPL orientation basis
 
-Rotations in `jlcpcb/carrier-v1-cpl.csv` follow the earlier audit: C1 = 180 (LCSC/+ pad on right on the board), J4/J5 = 270 (vertical, pin 1 at top), diodes/LED/TVS = 180 (cathode on right on the board), SOT-23 = 180, K1 = 270, terminals = 90 (J1-J3 flipped so the wire entries face the right board edge; see jlcpcb/CPL-VERIFY.md). I could not open JLCPCB's 3D placement preview from the box (no browser), so the final orientation check still has to be done in the JLCPCB preview after upload. Mid X / Mid Y for every row is the pad bounding-box centre, verified by `jlcpcb/verify_cpl.py`.
+Rotations in `jlcpcb/carrier-v1-cpl.csv` follow the earlier audit: C1 = 180 (LCSC/+ pad on right on the board), J4/J5 = 270 (vertical, pin 1 at top), diodes/LED/TVS = 180 (cathode on right on the board), SOT-23 = 180 (Q1-Q3), K1 = 270, J8 = 180 (EasyEDA C144395 pin 1 right at 0 deg), terminals = 90 (J1-J3 flipped so the wire entries face the right board edge; see jlcpcb/CPL-VERIFY.md). I could not open JLCPCB's 3D placement preview from the box (no browser), so the final orientation check still has to be done in the JLCPCB preview after upload. Mid X / Mid Y for every row is the pad bounding-box centre, verified by `jlcpcb/verify_cpl.py`.
+
+## J8 remote button / LED ring interface (added 24 Dec 2026)
+
+**J8 JST B4B-XH-A(LF)(SN), LCSC C144395.** Genuine JST, vertical top-entry 4-pin, 2.5 mm pitch, 3 A, 250 V, -25 to +85 C, AWG 30-22. JLCPCB live stock 339,612, Extended, $0.0497. JST PCB layout: hole dia 0.9 mm +0.1/-0 for 3 or more circuits, so 0.95 mm on the KiCad footprint is inside the range. Mating parts (off-board): XHP-4 housing and SXH-001T-P0.6 crimp contacts.
+Pinout: 1 = +5V (red, LED+ of the 3-6 V angel ring, which has its own series resistor), 2 = LED_K (black, LED-, Q3 collector), 3 = BTN (blue, NO contact), 4 = GND (green, COM).
+Orientation: EasyEDA official footprint at 0 deg has pin 1 on the right and the latch outline at the bottom; KiCad has pin 1 left and latch features on top. Board J8 is KiCad 0 deg with pin 1 left, so CPL rotation 180. CPL centre (156.2500, -109.9000).
+
+**Q3 MMBT3904 low-side LED driver.** GPIO14 (J4 pin 11) through R6 470 ohm to the base, R7 10 kohm base to GND so the LED stays off while the ESP32 is in reset. Emitter to GND, collector to J8 pin 2. Base current about (3.3 - 0.7) / 470 = 5.5 mA, enough to saturate Q3 at the roughly 15-25 mA the 3-6 V ring draws at 5 V (forced beta about 4-5).
+
+**Button input on GPIO27 (J4 pin 10).** ESP32 pins are not 5 V tolerant, so the BTN pull-up R8 10 kohm goes to 3V3 (J5 pin 15), not +5V. C3 100 nF from the switch node to GND debounces and filters the long cabinet wire, and R9 1 kohm in series to GPIO27 limits fault current. GPIO27 sees 0 to 3.3 V only.
+
+**+5V bus move.** To free the bottom area for the GPIO14/GPIO27 routes, the B.Cu +5V link between the left via (111.0, 97.56) and the right track (147.3) was moved from y = 102.5 down to y = 113.25 along the bottom edge, then across to J8 pin 1. The three back silkscreen lines were moved up so they do not sit on the J8 pads or the new +5V track.

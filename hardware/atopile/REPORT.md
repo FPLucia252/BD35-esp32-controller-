@@ -38,3 +38,19 @@ Updated 24 Dec 2026, about 9:40 AM Nassau time, after R1 was changed from 1 kohm
    So the 5.1-5.2 V trim is needed, and it should be checked at the highest compartment temperature.
 3. Supply vs ratings passes: 5.2 V + 25 mV ripple < D3 standoff 6.0 V, < C1 16 V, < C2 50 V, < K1 coil max 7.5 V.
 4. Q2 passes easily: forced beta about 2.7 at 5 mA Secop T current.
+
+## J8 remote button / LED ring update (24 Dec 2026, about 1:50 PM Nassau time)
+
+Added to match carrier-v1: J8 JST B4B-XH-A (C144395), Q3 MMBT3904 (C20526), R6 470 ohm (C23179), R7 and R8 10 kohm (C25804),
+R9 1 kohm (C21190), C3 100 nF (C14663). J8 pins: 1 +5V, 2 LED_K (Q3 collector), 3 BTN switch node (R8 pull-up to 3V3 on J5.15,
+C3 to GND, R9 to GPIO27 on J4.10), 4 GND. Q3 base from GPIO14 (J4.11) through R6, R7 base to GND.
+
+- ato build --no-standardize-designators: success, 0 errors, 2 harmless warnings (the two checks modules are not physical parts).
+- python3 tools_verify.py: RESULT: ALL CHECKS PASSED, 48 PASS, 0 FAIL.
+- 25 components in both, 13 distinct LCSC parts, same designators, LCSC IDs, footprints and BOM.
+- Net partition identical: 41 nets (19 connected nets + 22 unconnected header pins).
+- J8 circuit checks pass, including R8 pull-up on 3V3 (J5.15) and not on +5V.
+- Q3 forced beta at an assumed 25 mA ring current: about 4.6 typical, 6.3 at minimum GPIO VOH, both below 10.
+- Designator note: atopile numbered the new connector J6 because J6/J7 are unused. tools_verify.py maps atopile address 'j8'
+  to the carrier-v1 designator J8 before comparing. The generated Atopile layout/BOM still says J6.
+- ref/ holds a fresh snapshot of the updated carrier-v1 schematic, PCB, ERC report and JLCPCB BOM.

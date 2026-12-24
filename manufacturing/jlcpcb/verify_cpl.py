@@ -19,6 +19,8 @@ EASYEDA_PIN1_AT_0 = {
  'D3': ('1', (-1, 0), 'cathode (pad 1) on LEFT at 0 deg'),
  'Q1': ('1', (+1, +1), 'pin 1 bottom-right at 0 deg'),
  'Q2': ('1', (+1, +1), 'pin 1 bottom-right at 0 deg'),
+ 'Q3': ('1', (+1, +1), 'pin 1 bottom-right at 0 deg'),
+ 'J8': ('1', (+1, 0), 'pin 1 on RIGHT at 0 deg (EasyEDA C144395 official lib: pin 1 right, latch outline bottom)'),
  'K1': ('1', (-1, +1), 'pin 1 bottom-left at 0 deg (EasyEDA C326376: pad 1 bottom-left, pads 1-4 along bottom)'),
  'J1': ('1', (-1, 0), 'EasyEDA C8465 pin 1 = LEFT pad at 0 deg'),
  'J2': ('1', (-1, 0), 'EasyEDA C8465 pin 1 = LEFT pad at 0 deg'),
