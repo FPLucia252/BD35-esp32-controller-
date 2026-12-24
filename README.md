@@ -46,6 +46,4 @@ A few people already did the hard part of proving this compressor can be driven 
 
 Hardware rev 1, pre-fab. KiCad ERC came back 0/0, DRC had 0 violations, the parts were checked against manufacturer datasheets, and Atopile did an independent netlist and numeric check in `hardware/atopile/`.
 
-Two physical checks still need to happen before ordering PCBs. First, caliper the ELEGOO DevKit pin-row spacing: the layout is 25.40 mm and ELEGOO's manual says 25.64 mm. Second, open JLCPCB's live 3D preview and check part orientations, especially that the J1-J3 wire openings face right.
-
 Firmware is coming next.
