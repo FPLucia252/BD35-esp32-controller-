@@ -160,13 +160,13 @@ def partitions(pads):
 ato_lcsc, ato_pads, renamed, comps = ato_dump()
 k_comps, k_pads = kicad_xml("ref/carrier-v1.xml")
 
-check("Atopile has 25 components", len(ato_lcsc) == 25, str(len(ato_lcsc)))
-check("carrier-v1 schematic has 25 components", len(k_comps) == 25, str(len(k_comps)))
+check("Atopile has 26 components", len(ato_lcsc) == 26, str(len(ato_lcsc)))
+check("carrier-v1 schematic has 26 components", len(k_comps) == 26, str(len(k_comps)))
 check("same designator set", set(ato_lcsc) == set(k_comps),
       f"only ato: {sorted(set(ato_lcsc)-set(k_comps))}, only kicad: {sorted(set(k_comps)-set(ato_lcsc))}")
 mism = [r for r in sorted(k_comps) if r in ato_lcsc and ato_lcsc[r] != k_comps[r][0]]
 check("LCSC ID identical for every designator", not mism, ", ".join(mism))
-check("13 distinct LCSC parts in both", len(set(ato_lcsc.values())) == 13 == len({v[0] for v in k_comps.values()}),
+check("14 distinct LCSC parts in both", len(set(ato_lcsc.values())) == 14 == len({v[0] for v in k_comps.values()}),
       f"ato {len(set(ato_lcsc.values()))}, kicad {len({v[0] for v in k_comps.values()})}")
 
 # JLCPCB BOM csv comparison
@@ -248,7 +248,8 @@ for label, (a, b) in pol.items():
 
 # J8 button/LED interface checks
 btn_checks = {
-    "J8.1 on +5V": ("J8.1", "J1.1"),
+    "F1.1 on +5V": ("F1.1", "J1.1"),
+    "J8.1 on F1.2 (+5V_BTN)": ("J8.1", "F1.2"),
     "J8.4 on GND": ("J8.4", "J1.2"),
     "J8.2 LED_K on Q3 collector (3)": ("J8.2", "Q3.3"),
     "Q3 emitter (2) on GND": ("Q3.2", "J1.2"),
@@ -266,6 +267,17 @@ for label, (a, b) in btn_checks.items():
     ok = net_of(ato_pads, a) == net_of(k_pads, a) and ato_pads[a] == ato_pads[b] and k_pads[a] == k_pads[b]
     check("J8 circuit: " + label, ok)
 check("J8 circuit: BTN pull-up net is NOT +5V", k_pads["R8.1"] != k_pads["J1.1"] and ato_pads["R8.1"] != ato_pads["J1.1"])
+check("F1 PTC: J8.1 is NOT directly on +5V (fused through F1)", k_pads["J8.1"] != k_pads["J1.1"] and ato_pads["J8.1"] != ato_pads["J1.1"])
+# F1 PTC numeric checks (TECHFUSE nSMD010 datasheet)
+i_hold_25c = 0.100   # A
+i_trip = 0.250      # A
+v_max_ptc = 60.0    # V
+r_1max = 15.0      # ohm, datasheet R1max (max resistance one hour after reflow); Rmin 1.600 ohm
+i_ring = 0.025      # A assumed ring current
+check("F1 PTC Vmax 60 V >= 6 V and > supply max 5.2 V", v_max_ptc >= 6.0 and v_max_ptc > trim_hi)
+check("F1 PTC hold current 100 mA > ring current 25 mA (x4 margin)", i_hold_25c > 2 * i_ring, f"{i_hold_25c/i_ring:.1f}x")
+check("F1 PTC trip current is within the 200-250 mA target", 0.200 <= i_trip <= 0.250)
+check("F1 PTC worst-case voltage drop at 25 mA with R1max 15 ohm < 0.5 V", i_ring * r_1max < 0.5, f"{i_ring*r_1max*1000:.0f} mV")
 
 print()
 if fails:

@@ -21,6 +21,7 @@ from "parts.ato" import K_G6K_2F_Y_DC5
 from "parts.ato" import J_TB_2P_508
 from "parts.ato" import J_SOCKET_1X15
 from "parts.ato" import J_XH_4P
+from "parts.ato" import F_PTC_100MA_1206
 from "checks.ato" import ConstraintChecks
 from "checks.ato" import J8ButtonLedChecks
 
@@ -55,13 +56,14 @@ module CarrierV1:
     c2 = new C_100N_50V
 
     # ---- remote cabinet button + LED ring (J8, 3-6 V 16 mm angel-ring switch)
-    j8 = new J_XH_4P        # 1 +5V, 2 LED_K, 3 BTN, 4 GND
+    j8 = new J_XH_4P        # 1 +5V_BTN (via F1), 2 LED_K, 3 BTN, 4 GND
     q3 = new Q_MMBT3904       # low-side PWM LED driver
     r6 = new R_470R           # GPIO14 -> Q3 base
     r7 = new R_10K            # Q3 base pulldown (LED off in reset)
     r8 = new R_10K            # BTN pull-up to 3V3 (GPIO27 is 3.3 V only)
     r9 = new R_1K             # BTN series protection to GPIO27
     c3 = new C_100N_50V       # BTN debounce to GND
+    f1 = new F_PTC_100MA_1206 # PTC 100 mA hold / 250 mA trip between +5V and J8.1
 
     # ---- nets
     signal p5v
@@ -83,6 +85,7 @@ module CarrierV1:
     signal led_k
     signal q3_b
     signal btn_sw
+    signal p5v_btn
 
     # J1 +5V IN / GND
     j1.1 ~ p5v
@@ -144,7 +147,9 @@ module CarrierV1:
     k1.no2 ~ gnd
 
     # J8 remote button / LED
-    j8.1 ~ p5v
+    f1.1 ~ p5v
+    f1.2 ~ p5v_btn
+    j8.1 ~ p5v_btn
     j8.2 ~ led_k
     j8.3 ~ btn_sw
     j8.4 ~ gnd

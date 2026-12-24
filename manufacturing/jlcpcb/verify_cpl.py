@@ -5,8 +5,9 @@ Orientation check: the board direction of the part's 'pin 1' (pads '1', 'A' or f
 is compared with where that pin sits in the LCSC/EasyEDA library at 0 deg, rotated by the
 CPL rotation (CPL rotation is counter-clockwise, screen Y down)."""
 import csv, math
+from pathlib import Path
 import pcbnew
-D = '/workspace/esp32-compressor-pcb/carrier-v1/'
+D = str(Path(__file__).resolve().parent.parent) + '/'  # carrier-v1 project dir
 b = pcbnew.LoadBoard(D + 'carrier-v1.kicad_pcb')
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 

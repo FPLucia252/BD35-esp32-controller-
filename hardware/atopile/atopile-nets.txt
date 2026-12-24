@@ -1,28 +1,35 @@
 COMP c1 C1 C2887276
 COMP c2 C2 C14663
+COMP c3 C3 C14663
 COMP d1 D1 C81598
 COMP d2 D2 C2297
 COMP d3 D3 C364284
+COMP f1 F1 C70065
 COMP j1 J1 C8465
 COMP j2 J2 C8465
 COMP j3 J3 C8465
 COMP j4 J4 C7499333
 COMP j5 J5 C7499333
+COMP j8 J6 C144395
 COMP k1 K1 C326376
 COMP q1 Q1 C20526
 COMP q2 Q2 C20526
-COMP r1 R1 C21190
+COMP q3 Q3 C20526
+COMP r1 R1 C23179
 COMP r2 R2 C21190
 COMP r3 R3 C25804
 COMP r4 R4 C25804
 COMP r5 R5 C21190
-NET '1' c1.1 c2.1 d1.1 d3.1 j1.1 j4.15 k1.1 r5.1
-NET '10' j4.10
-NET '11' j4.11
+COMP r6 R6 C23179
+COMP r7 R7 C25804
+COMP r8 R8 C25804
+COMP r9 R9 C21190
+NET '1' c1.1 c2.1 d1.1 d3.1 f1.1 j1.1 j4.15 k1.1 r5.1
+NET '10' j5.10
+NET '11' j5.11
 NET '12' j4.12
 NET '13' j4.13
-NET '15' j5.15
-NET '2' c1.2 c2.2 d3.2 j1.2 j4.14 j5.14 k1.5 q1.2 q2.2 r3.2 r4.2
+NET '2' c1.2 c2.2 c3.2 d3.2 j1.2 j4.14 j5.14 j8.4 k1.5 q1.2 q2.2 q3.2 r3.2 r4.2 r7.2
 NET '3' j4.3
 NET '4' j4.4
 NET '5' j4.5
@@ -30,13 +37,13 @@ NET '6' j4.6
 NET '7' j4.7
 NET '8' j5.8
 NET '9' j5.9
+NET 'btn' j4.10 r9.1
+NET 'btn_sw' c3.1 j8.3 r8.2 r9.2
 NET 'coil_low' d1.2 d2.1 k1.8 q1.3
 NET 'comp_pwm' j4.9 r2.1
 NET 'j4-1' j4.1
 NET 'j4-2' j4.2
 NET 'j5-1' j5.1
-NET 'j5-10' j5.10
-NET 'j5-11' j5.11
 NET 'j5-12' j5.12
 NET 'j5-13' j5.13
 NET 'j5-2' j5.2
@@ -46,9 +53,14 @@ NET 'j5-5' j5.5
 NET 'j5-6' j5.6
 NET 'j5-7' j5.7
 NET 'led_a' d2.2 r5.2
+NET 'led_k' j8.2 q3.3
+NET 'led_pwm' j4.11 r6.1
+NET 'p3v3' j5.15 r8.1
+NET 'p5v_btn' f1.2 j8.1
 NET 'pwm_sink' k1.4 q2.3
 NET 'q1_b' q1.1 r1.2 r3.1
 NET 'q2_b' q2.1 r2.2 r4.1
+NET 'q3_b' q3.1 r6.2 r7.1
 NET 'relay_en' j4.8 r1.1
 NET 'secop_c' j2.2 k1.6
 NET 'secop_t' j2.1 k1.3

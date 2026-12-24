@@ -20,7 +20,7 @@ K1 is an Omron `G6K-2F-Y-DC5` DPDT relay with gold contacts. When the coil is of
 
 Q2 is an `MMBT3904` open-collector NPN. It switches T to C with inverted 5 kHz PWM. 100% duty is 2,000 RPM. Low duty is 3,500 RPM Boost. That inverted polarity matches how the `101N0212` reads the T-C current.
 
-There is a 4-pin JST-XH header (`J8`, `B4B-XH-A`, `C144395`) for a remote 3-6 V illuminated angel-ring momentary pushbutton, so Boost, Defrost, and the status glow can live outside the cabinet. `Q3` (`MMBT3904`) handles low-side 5 V PWM dimming from `GPIO14`, and `GPIO27` reads the switch through a 3.3 V pull-up and debounce filter. Pinout is `1=+5V Red`, `2=LED- Black`, `3=BTN Blue`, `4=GND Green`. The whole board comes out to 25 placed parts (13 unique LCSC parts).
+There is a 4-pin JST-XH header (`J8`, `B4B-XH-A`, `C144395`) for a remote 3-6 V illuminated angel-ring momentary pushbutton, so Boost, Defrost, and the status glow can live outside the cabinet. `Q3` (`MMBT3904`) handles low-side 5 V PWM dimming from `GPIO14`, and `GPIO27` reads the switch through a 3.3 V pull-up and debounce filter. Pinout is `1=+5V Red`, `2=LED- Black`, `3=BTN Blue`, `4=GND Green`. `F1` is a 100 mA PTC resettable fuse (`nSMD010`, `C70065`) in series with `J8.1` (`+5V`), so a shorted switch cable cannot cook `Q3` or the off-board wiring. The whole board comes out to 26 placed parts (14 unique LCSC parts).
 
 ## Wiring
 
@@ -42,7 +42,7 @@ A few people already did the hard part of proving this compressor can be driven 
 
 [AK-Homberger/BD35F-FridgeController](https://github.com/AK-Homberger/BD35F-FridgeController) is an ESP8266 project that helped prove the NPN + 5 kHz PWM T to C drive method. This board is different in a few ways: plug-in ESP32 for direct BLE RuuviTag sensing, a gold-contact mechanical fail-safe relay back to the stock thermostat, and isolated off-board MEAN WELL `DDR-15G-5` power.
 
-[phorton1/Arduino-boat-fridgeController](https://github.com/phorton1/Arduino-boat-fridgeController) is an ESP32 controller with wired DS18B20 probes, two home-milled boards, and a manual override switch. It also proved the NPN + 5 kHz PWM drive. Here the cavity sensors are wireless BLE RuuviTag Pro units, so you do not drill into the fridge box. Fail-safe back to the stock thermostat is automatic on power loss or a crash. And it is a single 25-part JLCPCB-assembled 2-layer board.
+[phorton1/Arduino-boat-fridgeController](https://github.com/phorton1/Arduino-boat-fridgeController) is an ESP32 controller with wired DS18B20 probes, two home-milled boards, and a manual override switch. It also proved the NPN + 5 kHz PWM drive. Here the cavity sensors are wireless BLE RuuviTag Pro units, so you do not drill into the fridge box. Fail-safe back to the stock thermostat is automatic on power loss or a crash. And it is a single 26-part JLCPCB-assembled 2-layer board.
 
 [askpatrickw/ESPHOME-BD35-Controller](https://github.com/askpatrickw/ESPHOME-BD35-Controller) is an ESPHome / Home Assistant setup. This one is meant to run standalone without Home Assistant. The speed stage is a verified saturated NPN plus a DPDT fail-safe relay, instead of an opto or direct-GPIO setup. PWM polarity is inverted 5 kHz, aligned with the Secop `101N0212`.
 

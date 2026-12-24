@@ -148,7 +148,7 @@ component J_SOCKET_1X15:
 
 component J_XH_4P:
     """4-pin JST XH header 2.5 mm vertical top entry, 0.95 mm drill | JST B4B-XH-A(LF)(SN) | LCSC C144395
-    1 = +5V (LED+ red), 2 = LED_K (LED- black), 3 = BTN (NO blue), 4 = GND (COM green)"""
+    1 = +5V_BTN (LED+ red, from +5V through F1 PTC), 2 = LED_K (LED- black), 3 = BTN (NO blue), 4 = GND (COM green)"""
     trait is_atomic_part<manufacturer="JST", partnumber="B4B-XH-A(LF)(SN)", footprint="JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical.kicad_mod", symbol="">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C144395", manufacturer="JST", partno="B4B-XH-A(LF)(SN)">
     trait has_designator_prefix<prefix="J">
@@ -157,3 +157,12 @@ component J_XH_4P:
     pin 3
     pin 4
 
+
+component F_PTC_100MA_1206:
+    """PTC resettable fuse 1206, 100 mA hold, 250 mA trip, 60 V | TECHFUSE (Alpha-Top) nSMD010 | LCSC C70065
+    Datasheet land: pads 1.0 x 1.9 mm, gap 2.0 mm. Series between +5V and J8.1."""
+    trait is_atomic_part<manufacturer="TECHFUSE", partnumber="nSMD010", footprint="PTC_1206_nSMD_Land1.0x1.9mm.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C70065", manufacturer="TECHFUSE", partno="nSMD010">
+    trait has_designator_prefix<prefix="F">
+    pin 1
+    pin 2

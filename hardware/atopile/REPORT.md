@@ -1,6 +1,6 @@
 # carrier-v1 in Atopile - build and cross-check report
 
-Built 24 Dec 2026, about 9:34 AM Nassau time, with atopile 0.15.8 (`/home/box/.local/bin/ato`, the existing install).
+First built 24 Dec 2026, about 9:34 AM Nassau time, with atopile 0.15.8 (`/home/box/.local/bin/ato`, the existing install).
 R1 was changed to 470 ohm in both the Atopile design and carrier-v1; `ref/` holds a fresh snapshot of carrier-v1.
 The snapshot matches the live carrier-v1 schematic, PCB and JLCPCB BOM by sha256 at the end of the run.
 
@@ -16,7 +16,7 @@ A unit mismatch (`1V > 2A`) does fail. So "ato build succeeded" does not prove t
 tools_verify.py evaluates every check numerically; output in verify-report.txt.
 
 ## Cross-check vs carrier-v1 (verify-report.txt)
-- 18 components in both (C1 C2 D1 D2 D3 J1-J5 K1 Q1 Q2 R1-R5); BOM.md heading now reads "18 placed parts per board".
+- The first cross-check covered the board before the J8 button/LED interface and F1 were added; the current counts are in the F1 section at the end.
 - Designators came out identical to carrier-v1 (C1, D1, J1 ... R5).
 - LCSC ID identical for every designator, 12 distinct LCSC parts; Atopile BOM equals carrier-v1/jlcpcb/carrier-v1-bom.csv.
 - Footprint identical for every electrical designator.
@@ -42,7 +42,7 @@ Updated 24 Dec 2026, about 9:40 AM Nassau time, after R1 was changed from 1 kohm
 ## J8 remote button / LED ring update (24 Dec 2026, about 1:50 PM Nassau time)
 
 Added to match carrier-v1: J8 JST B4B-XH-A (C144395), Q3 MMBT3904 (C20526), R6 470 ohm (C23179), R7 and R8 10 kohm (C25804),
-R9 1 kohm (C21190), C3 100 nF (C14663). J8 pins: 1 +5V, 2 LED_K (Q3 collector), 3 BTN switch node (R8 pull-up to 3V3 on J5.15,
+R9 1 kohm (C21190), C3 100 nF (C14663). J8 pins: 1 +5V (later fed through F1 as +5V_BTN), 2 LED_K (Q3 collector), 3 BTN switch node (R8 pull-up to 3V3 on J5.15,
 C3 to GND, R9 to GPIO27 on J4.10), 4 GND. Q3 base from GPIO14 (J4.11) through R6, R7 base to GND.
 
 - ato build --no-standardize-designators: success, 0 errors, 2 harmless warnings (the two checks modules are not physical parts).
@@ -54,3 +54,16 @@ C3 to GND, R9 to GPIO27 on J4.10), 4 GND. Q3 base from GPIO14 (J4.11) through R6
 - Designator note: atopile numbered the new connector J6 because J6/J7 are unused. tools_verify.py maps atopile address 'j8'
   to the carrier-v1 designator J8 before comparing. The generated Atopile layout/BOM still says J6.
 - ref/ holds a fresh snapshot of the updated carrier-v1 schematic, PCB, ERC report and JLCPCB BOM.
+
+## F1 PTC fuse update (24 Dec 2026, about 3:00 PM Nassau time)
+
+Added F1, TECHFUSE nSMD010 1206 PTC resettable fuse (C70065, 100 mA hold, 250 mA trip, 60 V), in series between +5V and J8.1.
+F1.1 is on +5V, F1.2 and J8.1 are on the new +5V_BTN net. Footprint PTC_1206_nSMD_Land1.0x1.9mm (datasheet land: pads 1.0 x 1.9 mm, gap 2.0 mm).
+
+- ato build --no-standardize-designators: success, 0 errors, 2 harmless warnings (the two checks modules are not physical parts).
+- python3 tools_verify.py: RESULT: ALL CHECKS PASSED, 54 PASS, 0 FAIL.
+- 26 components in both, 14 distinct LCSC parts, same designators, LCSC IDs, footprints and BOM.
+- Net partition identical: 42 nets (20 connected nets + 22 unconnected header pins).
+- New checks: F1.1 on +5V, J8.1 on F1.2, J8.1 not directly on +5V, PTC Vmax, hold current margin over the ring current, trip current in the 200-250 mA range, worst-case drop at R1max 15 ohm.
+- atopile-nets.txt regenerated from the fresh build (includes f1 C70065 and r1 C23179).
+- ref/ holds a fresh snapshot of the updated carrier-v1 schematic, PCB, project file, BOM.md and JLCPCB BOM.

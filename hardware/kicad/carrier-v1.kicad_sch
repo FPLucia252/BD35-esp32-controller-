@@ -2054,6 +2054,143 @@
 		)
 		(embedded_fonts no)
 	)
+  
+	(symbol "Device:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
   )
   (symbol (lib_id "Connector_Generic:Conn_01x02") (at 30.48 52.07 0) (mirror y) (unit 1)
     (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
@@ -2150,7 +2287,6 @@
   (wire (pts (xy 281.94 196.85) (xy 339.09 196.85)) (stroke (width 0) (type default)) (uuid "cfcc32c8-5cd4-49b8-a852-7cc344d912a3"))
   (wire (pts (xy 339.09 196.85) (xy 339.09 203.2)) (stroke (width 0) (type default)) (uuid "fb1bca4a-239d-4991-80c6-7648336b4fce"))
   (wire (pts (xy 339.09 203.2) (xy 347.98 203.2)) (stroke (width 0) (type default)) (uuid "c69c5cae-d0d3-4290-814d-9c12be148e0c"))
-  (wire (pts (xy 347.98 200.66) (xy 342.9 200.66)) (stroke (width 0) (type default)) (uuid "db0885f0-f589-4c3d-bbb3-bd04c233ca3e"))
   (wire (pts (xy 347.98 208.28) (xy 342.9 208.28)) (stroke (width 0) (type default)) (uuid "71ec67ca-1411-4f34-941e-af1eb7c26488"))
   (wire (pts (xy 347.98 205.74) (xy 330.2 205.74)) (stroke (width 0) (type default)) (uuid "6a83ba24-b3ff-4da6-ac5f-2490d0c39cb0"))
   (wire (pts (xy 330.2 205.74) (xy 322.58 205.74)) (stroke (width 0) (type default)) (uuid "10dc386b-6384-40ed-88a1-2934f8cc33bf"))
@@ -2756,19 +2892,7 @@
   )
   (rectangle (start 233.68 181.61) (end 406.4 235.0) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid "e1ea66ae-8b49-41ab-ae66-fb425d747279"))
   (text "F.  REMOTE CABINET BUTTON + LED RING (J8, 3-6 V 16 mm ANGEL-RING SWITCH)" (exclude_from_sim no) (at 234.95 179.07 0) (effects (font (size 1.8 1.8) (bold yes)) (justify left)) (uuid "d3b000c4-5cfb-4d8a-85e0-6753a15bdfac"))
-  (text "J8 = JST XH 4-pin vertical (JST B4B-XH-A, LCSC C144395). Mates with XHP-4 housing + crimp contacts.\nLED ring: J8.1 = +5V (LED+), J8.2 = LED_K pulled low by Q3. GPIO14 PWM on Q3 base via R6 470R; R7 10k holds Q3 off in reset.\nButton: J8.3 = NO contact, J8.4 = COM (GND). R8 10k pulls BTN up to +3V3 (J5.15), NOT +5V: ESP32 pins are 3.3 V only.\nC3 100nF debounces, R9 1k in series to GPIO27 limits fault current. Switch open = high, pressed = low." (exclude_from_sim no) (at 237.49 228.6 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "01ef2311-6329-413f-a167-9b88de897ec4"))
-  (wire (pts (xy 342.9 200.66) (xy 342.9 195.58)) (stroke (width 0) (type default)) (uuid "615b1bba-7e59-4133-94a2-9166b0629ae7"))
-  (symbol (lib_id "power:+5V") (at 342.9 195.58 0) (unit 1)
-    (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
-    (uuid "09514f9c-20e9-4b92-8da4-94d3afa0986c")
-    (property "Reference" "#PWR18" (at 342.9 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Value" "+5V" (at 342.9 191.77 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "" (at 342.9 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Datasheet" "~" (at 342.9 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Description" "" (at 342.9 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (pin "1" (uuid "f533a31c-fe4d-4b37-83be-07be98eb4a3a"))
-    (instances (project "carrier-v1" (path "/ce0ad5de-add4-45eb-850c-ebc99e89bf32" (reference "#PWR18") (unit 1))))
-  )
+  (text "J8 = JST XH 4-pin vertical (JST B4B-XH-A, LCSC C144395). Mates with XHP-4 housing + crimp contacts.\nLED ring: J8.1 = +5V_BTN (LED+), fed from +5V through F1 PTC (100 mA hold / 250 mA trip).\nJ8.2 = LED_K pulled low by Q3. GPIO14 PWM on Q3 base via R6 470R; R7 10k holds Q3 off in reset.\nButton: J8.3 = NO contact, J8.4 = COM (GND). R8 10k pulls BTN up to +3V3 (J5.15), NOT +5V: ESP32 pins are 3.3 V only.\nC3 100nF debounces, R9 1k in series to GPIO27 limits fault current. Switch open = high, pressed = low." (exclude_from_sim no) (at 237.49 228.6 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "01ef2311-6329-413f-a167-9b88de897ec4"))
   (wire (pts (xy 342.9 208.28) (xy 342.9 213.36)) (stroke (width 0) (type default)) (uuid "d47ae4a9-4419-4f3c-b479-1873da8f3219"))
   (symbol (lib_id "power:GND") (at 342.9 213.36 0) (unit 1)
     (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
@@ -2783,4 +2907,32 @@
   )
   (sheet_instances (path "/" (page "1")))
   (embedded_fonts no)
+  (symbol (lib_id "Device:Fuse") (at 339.09 200.66 90) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "aa89656c-1dac-46f1-8092-21eed848fb95")
+    (property "Reference" "F1" (at 339.09 198.6 90) (effects (font (size 1.27 1.27))))
+    (property "Value" "PTC 100mA" (at 339.09 204.3 90) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "ATen_Carrier:PTC_1206_nSMD_Land1.0x1.9mm" (at 339.09 200.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "~" (at 339.09 200.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "PTC resettable fuse 100 mA hold, 250 mA trip, 60 V, 1206" (at 341.63 200.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "LCSC" "C70065" (at 339.09 200.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "1" (uuid "23e6ba03-41f6-4343-8fc7-83936b238f40"))
+    (pin "2" (uuid "4da65aad-0f51-42d1-aabd-ca6894ca6900"))
+    (instances (project "carrier-v1" (path "/ce0ad5de-add4-45eb-850c-ebc99e89bf32" (reference "F1") (unit 1))))
+  )
+  (wire (pts (xy 342.9 200.66) (xy 347.98 200.66)) (stroke (width 0) (type default)) (uuid "a5a0548d-a9e4-4679-9e6b-e4ea605ffac5"))
+  (wire (pts (xy 335.28 200.66) (xy 332.74 200.66)) (stroke (width 0) (type default)) (uuid "25632c2a-b945-40ce-bd5b-8034ce9134c1"))
+  (wire (pts (xy 332.74 200.66) (xy 332.74 195.58)) (stroke (width 0) (type default)) (uuid "73a5705d-2b79-4cce-85b6-5e0bd379fe8e"))
+  (symbol (lib_id "power:+5V") (at 332.74 195.58 0) (unit 1)
+    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (uuid "09a1ec38-51d9-4d4c-bbf6-9e7f27a514f9")
+    (property "Reference" "#PWR22" (at 332.74 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Value" "+5V" (at 332.74 191.77 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "" (at 335.28 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" "" (at 335.28 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "" (at 335.28 195.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "1" (uuid "959b633e-fda1-4cd1-899f-4ca65a49c462"))
+    (instances (project "carrier-v1" (path "/ce0ad5de-add4-45eb-850c-ebc99e89bf32" (reference "#PWR22") (unit 1))))
+  )
+  (label "+5V_BTN" (at 347.6 200.66 180) (effects (font (size 0.8 0.8)) (justify right)) (uuid "42c481ce-e4f3-49c1-ba05-93ec5efe08e4"))
 )

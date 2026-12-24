@@ -1,6 +1,6 @@
 # carrier-v1 - Manufacturer Datasheet & Compliance Check
 
-Checked 24 Dec 2026, about 9:00 AM ET (Nassau time). Sources: the manufacturer datasheet PDF linked from each LCSC product page (downloaded into `datasheets/`), the Omron English G6K datasheet, the MEAN WELL DDR-15 spec sheet (2026-03-31) and DDR installation manual, and the ELEGOO EL-SM-012 manual. LCSC stock and Basic/Extended status were read live from the JLCPCB parts search at the same time.
+Checked 24 Dec 2026, about 9:00 AM ET (Nassau time). Sources: the manufacturer datasheet PDF linked from each LCSC product page (copies kept with the design working files, and the specs are quoted inline below), the Omron English G6K datasheet, the MEAN WELL DDR-15 spec sheet (2026-03-31) and DDR installation manual, and the ELEGOO EL-SM-012 manual. LCSC stock and Basic/Extended status were read live from the JLCPCB parts search at the same time.
 
 Board footprint data is taken from `carrier-v1.kicad_pcb` after the audit fixes.
 
@@ -20,7 +20,8 @@ Board footprint data is taken from `carrier-v1.kicad_pcb` after the audit fixes.
 | C2, C3 | YAGEO CC0603KRX7R9BB104 100 nF 50 V X7R | C14663 | 32,439,974 | Basic | 0603 standard land | OK, X7R confirmed |
 | J1-J3 | Ningbo Kangnex WJ500V-5.08-2P | C8465 | 256,713 | Extended | Kangnex PCB layout: 5.08 mm pitch, hole dia 1.50 mm; board 5.08 mm pitch, 1.50 mm drill, 2.8 mm pads | Exact match |
 | J4, J5 | Megastar ZX-PM2.54-1-15PY | C7499333 | 21,305 | Extended | Megastar recommended PCB hole dia 1.02 mm, 2.54 mm pitch, pin 0.64 x 0.40; board now **1.05 mm drill**, 1.7 mm pads | Follows recommendation (see note) |
-| J8 | JST B4B-XH-A(LF)(SN) | C144395 | 339,612 | Extended | JST XH top entry, 3+ circuits: hole dia 0.9 +0.1/-0 mm, pitch 2.5 mm; board KiCad JST_XH_B4B-XH-A drill 0.95 mm, pad 1.7 x 1.95, pitch 2.5; EasyEDA hole 1.0 mm, pad 1.7 | Match |
+| J8 | JST B4B-XH-A(LF)(SN) | C144395 | 339,570 | Extended | JST XH top entry, 3+ circuits: hole dia 0.9 +0.1/-0 mm, pitch 2.5 mm; board KiCad JST_XH_B4B-XH-A drill 0.95 mm, pad 1.7 x 1.95, pitch 2.5; EasyEDA hole 1.0 mm, pad 1.7 | Match |
+| F1 | TECHFUSE (Alpha-Top / Sea & Land) nSMD010 | C70065 | 1,174,193 | Extended | Datasheet recommended pad layout: pads 1.0 x 1.9 mm, gap 2.0 mm (centres 3.0 mm apart); board footprint `ATen_Carrier:PTC_1206_nSMD_Land1.0x1.9mm` pads 1.0 x 1.9, centres +/-1.5 mm | Exact match |
 | off-board | MEAN WELL DDR-15G-5 | - | - | - | DIN rail module | See below |
 | off-board | ELEGOO EL-SM-012 30-pin ESP32 DevKit | - | - | - | 25.64 mm row spacing per ELEGOO manual | See nuance |
 
@@ -57,11 +58,15 @@ Rotations in `jlcpcb/carrier-v1-cpl.csv` follow the earlier audit: C1 = 180 (LCS
 ## J8 remote button / LED ring interface (added 24 Dec 2026)
 
 **J8 JST B4B-XH-A(LF)(SN), LCSC C144395.** Genuine JST, vertical top-entry 4-pin, 2.5 mm pitch, 3 A, 250 V, -25 to +85 C, AWG 30-22. JLCPCB live stock 339,612, Extended, $0.0497. JST PCB layout: hole dia 0.9 mm +0.1/-0 for 3 or more circuits, so 0.95 mm on the KiCad footprint is inside the range. Mating parts (off-board): XHP-4 housing and SXH-001T-P0.6 crimp contacts.
-Pinout: 1 = +5V (red, LED+ of the 3-6 V angel ring, which has its own series resistor), 2 = LED_K (black, LED-, Q3 collector), 3 = BTN (blue, NO contact), 4 = GND (green, COM).
-Orientation: EasyEDA official footprint at 0 deg has pin 1 on the right and the latch outline at the bottom; KiCad has pin 1 left and latch features on top. Board J8 is KiCad 0 deg with pin 1 left, so CPL rotation 180. CPL centre (156.2500, -109.9000).
+Pinout: 1 = +5V_BTN (red, LED+ of the 3-6 V angel ring, which has its own series resistor), 2 = LED_K (black, LED-, Q3 collector), 3 = BTN (blue, NO contact), 4 = GND (green, COM).
+Orientation: EasyEDA official footprint at 0 deg has pin 1 on the right and the latch outline at the bottom; KiCad has pin 1 left and latch features on top. Board J8 is KiCad 0 deg with pin 1 left, so CPL rotation 180. CPL centre (156.2500, -108.1000). J8 was moved 1.8 mm up from y = 109.9 to y = 108.1 so its courtyard bottom is at y = 112.025, 1.975 mm from the bottom board edge (y = 114.0).
 
 **Q3 MMBT3904 low-side LED driver.** GPIO14 (J4 pin 11) through R6 470 ohm to the base, R7 10 kohm base to GND so the LED stays off while the ESP32 is in reset. Emitter to GND, collector to J8 pin 2. Base current about (3.3 - 0.7) / 470 = 5.5 mA, enough to saturate Q3 at the roughly 15-25 mA the 3-6 V ring draws at 5 V (forced beta about 4-5).
 
 **Button input on GPIO27 (J4 pin 10).** ESP32 pins are not 5 V tolerant, so the BTN pull-up R8 10 kohm goes to 3V3 (J5 pin 15), not +5V. C3 100 nF from the switch node to GND debounces and filters the long cabinet wire, and R9 1 kohm in series to GPIO27 limits fault current. GPIO27 sees 0 to 3.3 V only.
 
-**+5V bus move.** To free the bottom area for the GPIO14/GPIO27 routes, the B.Cu +5V link between the left via (111.0, 97.56) and the right track (147.3) was moved from y = 102.5 down to y = 113.25 along the bottom edge, then across to J8 pin 1. The three back silkscreen lines were moved up so they do not sit on the J8 pads or the new +5V track.
+**+5V bus and bottom edge.** The B.Cu +5V link between the left via (111.0, 97.56) and the right side now runs at y = 111.5 (0.5 mm wide), so its copper edge is 2.25 mm from the bottom board edge (y = 114.0). From x = 152.5 the +5V bus continues right to x = 167.2, then up to F1.
+
+**F1 PTC resettable fuse, TECHFUSE nSMD010, LCSC C70065.** 1206, Vmax 60 V, Imax 100 A, Ihold 100 mA at 25 C, Itrip 250 mA at 25 C, Pd 0.4 W tripped, Rimin 1.6 ohm, R1max 15 ohm (one hour after reflow), -40 to +85 C, UL/TUV. JLCPCB live stock 1,174,193, Extended, $0.0295. F1 sits in series between internal +5V (pad 1) and J8.1 (pad 2, net +5V_BTN). The 3-6 V angel-ring LED draws roughly 15-25 mA at 5 V, well under the 100 mA hold current, and the drop across F1 at 25 mA is about 40 mV at the 1.6 ohm minimum resistance and at most 25 mA x 15 ohm = 0.375 V at the 15 ohm maximum resistance after reflow, so the ring stays close to full brightness. If J8.1 is shorted to J8.2 (LED-) or to GND, the short current is limited by the supply (DDR-15G-5, 3 A) until the PTC trips at 250 mA or more, which protects the off-board cable and Q3 (MMBT3904, 200 mA continuous rating; a PTC trip takes time, so this is protection against sustained shorts, not a fast fuse). Hold current derates with temperature: 85 mA at 40 C, 70 mA at 60 C, 55 mA at 85 C, still above the ring current. Land pattern follows the datasheet recommended pad layout (pads 1.0 x 1.9 mm, gap 2.0 mm). EasyEDA C70065 PCB footprint is horizontal with pads left and right and no polarity mark; F1 is non-polarised, board rotation 0, CPL rotation 0.0, CPL centre (164.3000, -103.9000). F1 is placed to the right of J8, between J3 and the bottom-right mounting hole.
+
+**Design rules.** carrier-v1.kicad_pro now sets min_clearance 0.20 mm, min_track_width 0.20 mm, min_copper_edge_clearance 0.50 mm, min_silk_clearance 0.15 mm, min_via_diameter 0.60 mm, min_via_annular_width 0.15 mm. DRC with all severities: 0 violations, 0 unconnected.

@@ -31,21 +31,22 @@
 
 == Component / LCSC / net cross-check: Atopile vs carrier-v1 ==
   [INFO] atopile address 'j8' has generated designator J6; compared as J8 (carrier-v1 designator)
-  [PASS] Atopile has 25 components  -> 25
-  [PASS] carrier-v1 schematic has 25 components  -> 25
+  [PASS] Atopile has 26 components  -> 26
+  [PASS] carrier-v1 schematic has 26 components  -> 26
   [PASS] same designator set  -> only ato: [], only kicad: []
   [PASS] LCSC ID identical for every designator
-  [PASS] 13 distinct LCSC parts in both  -> ato 13, kicad 13
-  [PASS] Atopile BOM == carrier-v1 JLCPCB BOM (designator -> LCSC)  -> 25 vs 25 designators
+  [PASS] 14 distinct LCSC parts in both  -> ato 14, kicad 14
+  [PASS] Atopile BOM == carrier-v1 JLCPCB BOM (designator -> LCSC)  -> 26 vs 26 designators
   [PASS] footprint identical for every electrical designator
   [INFO] carrier-v1 PCB also has mechanical holes not modelled in Atopile: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
   [PASS] same set of pads  -> only ato [], only kicad []
   [PASS] net partition identical (every pad grouped exactly as in carrier-v1)
-  nets in carrier-v1: 41 (19 connected nets + 22 unconnected pins); Atopile: 41
+  nets in carrier-v1: 42 (20 connected nets + 22 unconnected pins); Atopile: 42
 
   Connected nets (carrier-v1 name -> pads) and Atopile net name:
     +3V3           ato:p3v3       J5.15 R8.1
-    +5V            ato:1          C1.1 C2.1 D1.1 D3.1 J1.1 J4.15 J8.1 K1.1 R5.1
+    +5V            ato:1          C1.1 C2.1 D1.1 D3.1 F1.1 J1.1 J4.15 K1.1 R5.1
+    /+5V_BTN       ato:p5v_btn    F1.2 J8.1
     /BTN           ato:btn        J4.10 R9.1
     /COIL_LOW      ato:coil_low   D1.2 D2.1 K1.8 Q1.3
     /COMP_PWM      ato:comp_pwm   J4.9 R2.1
@@ -68,7 +69,8 @@
   [PASS] polarity: D2 cathode (1) on COIL_LOW, anode (2) on R5
   [PASS] polarity: C1 + (1) on +5V
   [PASS] polarity: K1 coil + (1) on +5V, coil - (8) on COIL_LOW
-  [PASS] J8 circuit: J8.1 on +5V
+  [PASS] J8 circuit: F1.1 on +5V
+  [PASS] J8 circuit: J8.1 on F1.2 (+5V_BTN)
   [PASS] J8 circuit: J8.4 on GND
   [PASS] J8 circuit: J8.2 LED_K on Q3 collector (3)
   [PASS] J8 circuit: Q3 emitter (2) on GND
@@ -82,5 +84,10 @@
   [PASS] J8 circuit: R9.2 on J8.3 BTN node
   [PASS] J8 circuit: R9.1 on GPIO27 (J4.10)
   [PASS] J8 circuit: BTN pull-up net is NOT +5V
+  [PASS] F1 PTC: J8.1 is NOT directly on +5V (fused through F1)
+  [PASS] F1 PTC Vmax 60 V >= 6 V and > supply max 5.2 V
+  [PASS] F1 PTC hold current 100 mA > ring current 25 mA (x4 margin)  -> 4.0x
+  [PASS] F1 PTC trip current is within the 200-250 mA target
+  [PASS] F1 PTC worst-case voltage drop at 25 mA with R1max 15 ohm < 0.5 V  -> 375 mV
 
 RESULT: ALL CHECKS PASSED

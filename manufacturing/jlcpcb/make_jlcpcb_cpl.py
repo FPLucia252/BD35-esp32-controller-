@@ -20,9 +20,10 @@ CPL rules (JLCPCB / LCSC-EasyEDA library orientation, rotation CCW as KiCad repo
     Polarised parts were checked individually (see CPL-VERIFY.md).
 """
 import csv, re, sys
+from pathlib import Path
 import pcbnew
 
-D = '/workspace/esp32-compressor-pcb/carrier-v1/'
+D = str(Path(__file__).resolve().parent.parent) + '/'  # carrier-v1 project dir
 b = pcbnew.LoadBoard(D + 'carrier-v1.kicad_pcb')
 
 LCSC = {
@@ -51,6 +52,7 @@ LCSC = {
  'R7': ('10k', 'R_0603_1608Metric', 'C25804'),
  'R8': ('10k', 'R_0603_1608Metric', 'C25804'),
  'R9': ('1k', 'R_0603_1608Metric', 'C21190'),
+ 'F1': ('PTC 100mA nSMD010', 'PTC 1206 (3216 metric)', 'C70065'),
 }
 OFFSET = {'JST_XH_B4B-XH-A': 180, 'SOT-23': 180, 'Relay_DPDT_Omron_G6K-2F-Y': 270, 'PinSocket_1x15_P2.54mm_Vertical': 270}
 
@@ -67,7 +69,7 @@ def pad_center(fp):
     return (min(xs) + max(xs)) / 2e6, (min(ys) + max(ys)) / 2e6
 
 parts = [f for f in b.GetFootprints() if f.GetReference() in LCSC]
-assert len(parts) == 25, len(parts)
+assert len(parts) == 26, len(parts)
 
 groups = {}
 for f in parts:
