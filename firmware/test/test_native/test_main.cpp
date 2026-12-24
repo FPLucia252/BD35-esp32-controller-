@@ -286,14 +286,63 @@ void test_button_press_timing(void) {
 }
 
 void test_led_patterns(void) {
-  TEST_ASSERT_EQUAL(LedPattern::Off, led_pattern_for(Mode::BootWait, true, false));
-  TEST_ASSERT_EQUAL(LedPattern::Off, led_pattern_for(Mode::FailsafeBypass, false, false));
-  TEST_ASSERT_EQUAL(LedPattern::Solid, led_pattern_for(Mode::Normal, false, false));
-  TEST_ASSERT_EQUAL(LedPattern::FastBlink, led_pattern_for(Mode::Boost, false, false));
-  TEST_ASSERT_EQUAL(LedPattern::SlowBlink, led_pattern_for(Mode::Defrost, false, false));
-  TEST_ASSERT_EQUAL(LedPattern::DoubleBlink, led_pattern_for(Mode::SensorStale, false, true));
-  TEST_ASSERT_TRUE(led_is_on(LedPattern::Solid, 0));
-  TEST_ASSERT_FALSE(led_is_on(LedPattern::Off, 0));
+  TEST_ASSERT_EQUAL(LedPattern::Off, led_pattern_for(Mode::BootWait, true, false, false));
+  TEST_ASSERT_EQUAL(LedPattern::Off, led_pattern_for(Mode::FailsafeBypass, false, false, false));
+  TEST_ASSERT_EQUAL(LedPattern::IdleDim, led_pattern_for(Mode::Normal, false, false, false));
+  TEST_ASSERT_EQUAL(LedPattern::Breathe, led_pattern_for(Mode::Normal, false, false, true));
+  TEST_ASSERT_EQUAL(LedPattern::DoubleBlink, led_pattern_for(Mode::Boost, false, false, true));
+  TEST_ASSERT_EQUAL(LedPattern::SlowBlink, led_pattern_for(Mode::Defrost, false, false, false));
+  TEST_ASSERT_EQUAL(LedPattern::FastFlash, led_pattern_for(Mode::SensorStale, false, true, false));
+}
+
+void test_led_pwm_duty(void) {
+  LedDriveConfig cfg;
+  cfg.brightness_pct = 100;
+  cfg.night_dim = false;
+
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, led_duty_pct(LedPattern::Off, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 20.0f, led_duty_pct(LedPattern::IdleDim, 1234, cfg));
+
+  float bmin = 1000.0f;
+  float bmax = -1.0f;
+  for (uint32_t t = 0; t < 3500; t += 50) {
+    const float d = led_duty_pct(LedPattern::Breathe, t, cfg);
+    if (d < bmin) {
+      bmin = d;
+    }
+    if (d > bmax) {
+      bmax = d;
+    }
+    TEST_ASSERT_TRUE(d >= 14.5f && d <= 100.5f);
+  }
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 15.0f, bmin);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 100.0f, bmax);
+
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 100.0f, led_duty_pct(LedPattern::SlowBlink, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, led_duty_pct(LedPattern::SlowBlink, 1000, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 100.0f, led_duty_pct(LedPattern::SlowBlink, 2000, cfg));
+
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 100.0f, led_duty_pct(LedPattern::DoubleBlink, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, led_duty_pct(LedPattern::DoubleBlink, 150, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 100.0f, led_duty_pct(LedPattern::DoubleBlink, 250, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, led_duty_pct(LedPattern::DoubleBlink, 400, cfg));
+
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 100.0f, led_duty_pct(LedPattern::FastFlash, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, led_duty_pct(LedPattern::FastFlash, 100, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 100.0f, led_duty_pct(LedPattern::FastFlash, 200, cfg));
+
+  cfg.brightness_pct = 80;
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 16.0f, led_duty_pct(LedPattern::IdleDim, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 80.0f, led_duty_pct(LedPattern::SlowBlink, 0, cfg));
+
+  cfg.night_dim = true;
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 4.0f, led_duty_pct(LedPattern::IdleDim, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 20.0f, led_duty_pct(LedPattern::SlowBlink, 0, cfg));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, led_duty_pct(LedPattern::Off, 0, cfg));
+
+  TEST_ASSERT_EQUAL_UINT8(5, led_clamp_brightness(1));
+  TEST_ASSERT_EQUAL_UINT8(100, led_clamp_brightness(140));
+  TEST_ASSERT_EQUAL_UINT8(42, led_clamp_brightness(42));
 }
 
 int main(int argc, char** argv) {
@@ -314,5 +363,6 @@ int main(int argc, char** argv) {
   RUN_TEST(test_failsafe_bypass_releases_relay);
   RUN_TEST(test_button_press_timing);
   RUN_TEST(test_led_patterns);
+  RUN_TEST(test_led_pwm_duty);
   return UNITY_END();
 }

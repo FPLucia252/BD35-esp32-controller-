@@ -2,16 +2,21 @@
 
 This is the firmware for the carrier-v1 board and a Secop BD35F with `101N0212` electronics. It listens for a RuuviTag Pro 2-in-1 over BLE, takes over the C/T loop when it is healthy, and drops the gold-contact relay if anything looks wrong so the factory thermostat is back in charge.
 
-The board pin map comes from `hardware/kicad/carrier-v1.kicad_sch`. GPIO25 is relay enable. GPIO26 is the 5 kHz PWM into Q2. Those two pins are the only ones the PCB itself uses.
+The board pin map comes from `hardware/kicad/carrier-v1.kicad_sch`. GPIO25 is relay enable. GPIO26 is the 5 kHz PWM into Q2. GPIO27 is the angel-ring button. GPIO14 is the angel-ring LED PWM.
 
-## Optional illuminated button
+## Angel-ring button on J8
 
-Yes, the external LED button is still in the firmware. The carrier-v1 PCB does not have a connector for it, so this is an off-board add-on. GPIO27 and GPIO14 sit on J4 pins 10 and 11 and are unused by the board, which is why they were picked.
+The external LED button is still in the firmware. It is a 3-6 V angel-ring switch on the 4-pin `J8` header. GPIO14 drives the LED through a low-side `MMBT3904` PWM switch, so the firmware can dim and breathe the ring instead of just slamming it on and off.
 
-Wire it like this if you want it:
+J8 wiring:
 
-- GPIO27 to one side of a momentary switch, other side to GND. The firmware turns on the internal pull-up.
-- GPIO14 through a resistor (about 330 ohm to 1 kohm) to the button LED, LED cathode to GND. Active-high is the default.
+- Pin 1: +5V, red
+- Pin 2: LED-, black
+- Pin 3: BTN, blue
+- Pin 4: GND, green
+- Yellow: not connected, cap it off
+
+GPIO27 reads the blue button wire with the internal pull-up. GPIO14 PWM at 1 kHz feeds the MMBT3904 base. When the transistor is on, it sinks the black LED- wire.
 
 Set `ENABLE_EXT_BUTTON` and `ENABLE_STATUS_LED` to 0 in `include/config.h` if you skip the button.
 
@@ -21,13 +26,17 @@ Button presses:
 - Long press, 3.0 s or more: toggle Defrost / Force-Off. K1 stays on and PWM stays at 0% so the compressor stays off for a manual defrost
 - Very long press, 8.0 s or more: toggle Fail-Safe Bypass. K1 drops out and the stock thermostat takes over
 
-LED meanings:
+LED patterns, all scaled by `led_brightness_pct` (5 to 100). Night dim scales that brightness to 25%:
 
-- Off: fail-safe bypass, or still waiting for the first RuuviTag reading
-- Solid on: normal control, running or holding temp
-- Fast blink, 4 Hz: Boost
-- Slow blink, 0.5 Hz: Defrost / Force-Off
-- Double blink: RuuviTag went stale, board fell back to fail-safe
+- Idle / satisfied, normal mode and compressor off: steady dim glow at about 20% of configured brightness
+- Actively running, normal mode and compressor on: slow breathe between about 15% and 100% of configured brightness, about 3.5 s period
+- Defrost / Force-Off: slow blink, about 0.5 Hz
+- Boost mode: double-blink, two quick pulses, pause, repeat
+- Fault / stale RuuviTag dropout: fast flash, about 5 Hz
+- Fail-safe bypass: LED off
+- Still waiting for the first RuuviTag reading: LED off
+
+Brightness and night dim live in `GET /api/status`, `POST /api/config`, NVS, and the web page slider.
 
 ## Speed PWM
 
@@ -78,7 +87,7 @@ Once it joins, open `http://<esp-ip>/` for a compact status page. JSON lives at:
 - `POST /api/defrost`
 - `POST /api/failsafe`
 - `POST /api/normal`
-- `POST /api/config` with setpoint, hysteresis, profile, Ruuvi MAC, and PWM calibration
+- `POST /api/config` with setpoint, hysteresis, profile, Ruuvi MAC, PWM calibration, `led_brightness_pct`, and `night_dim`
 
 ArduinoOTA is on. Put an optional password in `secrets.h`.
 

@@ -11,10 +11,14 @@
 #define ENABLE_STATUS_LED 1
 #endif
 
-// Button LED is active-high: GPIO -> resistor -> LED -> GND
+// GPIO14 high turns the low-side MMBT3904 on, which lights the angel-ring LED.
 #ifndef STATUS_LED_ACTIVE_HIGH
 #define STATUS_LED_ACTIVE_HIGH 1
 #endif
+
+static const uint8_t DEFAULT_LED_BRIGHTNESS_PCT = 80;
+static const uint8_t LED_BRIGHTNESS_MIN_PCT = 5;
+static const uint8_t LED_BRIGHTNESS_MAX_PCT = 100;
 
 static const uint32_t BUTTON_DEBOUNCE_MS = 50;
 static const uint32_t BUTTON_SHORT_MAX_MS = 1500;

@@ -33,6 +33,8 @@ static WebServer g_http(HTTP_PORT);
 
 static ControllerConfig g_cfg;
 static char g_ruuvi_mac[18] = RUUVI_MAC;
+static uint8_t g_led_brightness_pct = DEFAULT_LED_BRIGHTNESS_PCT;
+static bool g_night_dim = false;
 
 static bool g_have_reading = false;
 static uint32_t g_last_reading_ms = 0;
@@ -56,6 +58,8 @@ static void force_safe_pins() {
   digitalWrite(PIN_RELAY_EN, LOW);
   pinMode(PIN_COMP_PWM, OUTPUT);
   digitalWrite(PIN_COMP_PWM, LOW);
+  pinMode(PIN_STATUS_LED, OUTPUT);
+  digitalWrite(PIN_STATUS_LED, LOW);
 }
 
 static void mac_to_upper(char* mac) {
@@ -97,6 +101,8 @@ static void load_nvs() {
   g_cfg.min_on_s = g_prefs.getUInt("min_on", g_cfg.min_on_s);
   g_cfg.min_off_s = g_prefs.getUInt("min_off", g_cfg.min_off_s);
   g_cfg.stale_s = g_prefs.getUInt("stale_s", g_cfg.stale_s);
+  g_led_brightness_pct = led_clamp_brightness(g_prefs.getUChar("led_bri", DEFAULT_LED_BRIGHTNESS_PCT));
+  g_night_dim = g_prefs.getBool("night", false);
 
   String mac = g_prefs.getString("ruuvi", RUUVI_MAC);
   strncpy(g_ruuvi_mac, mac.c_str(), sizeof(g_ruuvi_mac) - 1);
@@ -134,6 +140,8 @@ static void save_nvs() {
   g_prefs.putUInt("min_on", g_cfg.min_on_s);
   g_prefs.putUInt("min_off", g_cfg.min_off_s);
   g_prefs.putUInt("stale_s", g_cfg.stale_s);
+  g_prefs.putUChar("led_bri", g_led_brightness_pct);
+  g_prefs.putBool("night", g_night_dim);
   g_prefs.putString("ruuvi", g_ruuvi_mac);
   g_prefs.putUChar("cal_n", (uint8_t)g_cfg.pwm_cal.count);
   for (size_t i = 0; i < g_cfg.pwm_cal.count; i++) {
@@ -172,14 +180,16 @@ static void apply_outputs(const ControllerOutputs& out) {
 
 static void drive_status_led(uint32_t now_ms) {
 #if ENABLE_STATUS_LED
-  const bool waiting = g_out.waiting_first_reading;
-  const LedPattern pat = led_pattern_for(g_out.mode, waiting, g_out.sensor_stale);
-  const bool on = led_is_on(pat, now_ms);
-#if STATUS_LED_ACTIVE_HIGH
-  digitalWrite(PIN_STATUS_LED, on ? HIGH : LOW);
-#else
-  digitalWrite(PIN_STATUS_LED, on ? LOW : HIGH);
+  LedDriveConfig led_cfg;
+  led_cfg.brightness_pct = g_led_brightness_pct;
+  led_cfg.night_dim = g_night_dim;
+  const LedPattern pat =
+      led_pattern_for(g_out.mode, g_out.waiting_first_reading, g_out.sensor_stale, g_out.compressor_on);
+  float duty = led_duty_pct(pat, now_ms, led_cfg);
+#if !STATUS_LED_ACTIVE_HIGH
+  duty = 100.0f - duty;
 #endif
+  ledcWrite(LED_LEDC_CHANNEL, duty_pct_to_ledc(duty, LED_PWM_RES_BITS));
 #else
   (void)now_ms;
 #endif
@@ -264,7 +274,7 @@ static void wifi_service() {
 static void send_json_status() {
   const uint32_t now = millis();
   const uint32_t age_s = g_have_reading ? ((now - g_last_reading_ms) / 1000u) : 0xFFFFFFFFu;
-  char buf[768];
+  char buf[896];
   snprintf(buf, sizeof(buf),
            "{"
            "\"temp_f\":%.2f,"
@@ -284,7 +294,9 @@ static void send_json_status() {
            "\"hysteresis_f\":%.2f,"
            "\"profile\":\"%s\","
            "\"ruuvi_mac\":\"%s\","
-           "\"wifi\":\"%s\""
+           "\"wifi\":\"%s\","
+           "\"led_brightness_pct\":%u,"
+           "\"night_dim\":%s"
            "}",
            g_have_reading ? g_temp_f : 0.0f, g_have_reading ? g_temp_c : 0.0f,
            (unsigned long)age_s, g_batt_v, g_rssi, mode_name(g_out.mode),
@@ -292,7 +304,8 @@ static void send_json_status() {
            (unsigned)g_out.target_rpm, g_out.pwm_duty_pct, g_ctrl.duty_cycle_1h_pct(now),
            (unsigned long)(now / 1000u), FW_VERSION, g_cfg.setpoint_f, g_cfg.hysteresis_f,
            g_cfg.profile == Profile::Freezer ? "freezer" : "fridge", g_ruuvi_mac,
-           WiFi.status() == WL_CONNECTED ? "up" : "down");
+           WiFi.status() == WL_CONNECTED ? "up" : "down", (unsigned)g_led_brightness_pct,
+           g_night_dim ? "true" : "false");
   g_http.send(200, "application/json", buf);
 }
 
@@ -309,6 +322,7 @@ button{margin:4px;padding:8px 12px}
 .card{background:#1c1c1c;padding:12px;border-radius:8px;margin-bottom:12px}
 label{display:block;margin-top:8px}
 input,select{width:100%;padding:6px;margin-top:4px}
+input[type=checkbox]{width:auto}
 </style>
 </head>
 <body>
@@ -325,6 +339,8 @@ input,select{width:100%;padding:6px;margin-top:4px}
 <label>Setpoint F <input id="set_f" type="number" step="0.1"/></label>
 <label>Hysteresis F <input id="hyst_f" type="number" step="0.1"/></label>
 <label>Ruuvi MAC <input id="mac"/></label>
+<label>LED brightness <input id="led_bri" type="range" min="5" max="100" step="1"/></label>
+<label><input id="night_dim" type="checkbox"/> Night dim (25% brightness)</label>
 <button onclick="saveCfg()">Save config</button>
 </div>
 <script>
@@ -340,6 +356,8 @@ async function refresh(){
   document.getElementById('hyst_f').value = j.hysteresis_f;
   document.getElementById('profile').value = j.profile;
   document.getElementById('mac').value = j.ruuvi_mac;
+  document.getElementById('led_bri').value = j.led_brightness_pct;
+  document.getElementById('night_dim').checked = !!j.night_dim;
 }
 async function post(url){
   await fetch(url,{method:'POST'});
@@ -350,7 +368,9 @@ async function saveCfg(){
     profile: document.getElementById('profile').value,
     setpoint_f: parseFloat(document.getElementById('set_f').value),
     hysteresis_f: parseFloat(document.getElementById('hyst_f').value),
-    ruuvi_mac: document.getElementById('mac').value
+    ruuvi_mac: document.getElementById('mac').value,
+    led_brightness_pct: parseInt(document.getElementById('led_bri').value, 10),
+    night_dim: document.getElementById('night_dim').checked
   };
   await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   refresh();
@@ -440,6 +460,18 @@ static void handle_config() {
   if (find_num("stale_s", &v) && v >= 30 && v <= 7200) {
     g_cfg.stale_s = (uint32_t)v;
   }
+  if (find_num("led_brightness_pct", &v)) {
+    g_led_brightness_pct = led_clamp_brightness((int)(v + 0.5f));
+  }
+  const int night_key = body.indexOf("night_dim");
+  if (night_key >= 0) {
+    const int colon = body.indexOf(':', night_key);
+    if (colon >= 0) {
+      String rest = body.substring(colon + 1);
+      rest.trim();
+      g_night_dim = rest.startsWith("true") || rest.startsWith("1");
+    }
+  }
 
   const int mac_key = body.indexOf("ruuvi_mac");
   if (mac_key >= 0) {
@@ -508,14 +540,15 @@ void setup() {
 #if ENABLE_EXT_BUTTON
   pinMode(PIN_BUTTON, INPUT_PULLUP);
 #endif
-#if ENABLE_STATUS_LED
-  pinMode(PIN_STATUS_LED, OUTPUT);
-  digitalWrite(PIN_STATUS_LED, STATUS_LED_ACTIVE_HIGH ? LOW : HIGH);
-#endif
-
   ledcSetup(PWM_LEDC_CHANNEL, PWM_FREQ_HZ, PWM_RES_BITS);
   ledcAttachPin(PIN_COMP_PWM, PWM_LEDC_CHANNEL);
   ledcWrite(PWM_LEDC_CHANNEL, 0);
+
+#if ENABLE_STATUS_LED
+  ledcSetup(LED_LEDC_CHANNEL, LED_PWM_FREQ_HZ, LED_PWM_RES_BITS);
+  ledcAttachPin(PIN_STATUS_LED, LED_LEDC_CHANNEL);
+  ledcWrite(LED_LEDC_CHANNEL, STATUS_LED_ACTIVE_HIGH ? 0 : duty_pct_to_ledc(100.0f, LED_PWM_RES_BITS));
+#endif
   force_safe_pins();
 
   load_nvs();
