@@ -46,4 +46,4 @@ A few people already did the hard part of proving this compressor can be driven 
 
 Hardware rev 1, pre-fab. KiCad ERC came back 0/0, DRC had 0 violations, the parts were checked against manufacturer datasheets, and Atopile did an independent netlist and numeric check in `hardware/atopile/`.
 
-Firmware is coming next.
+Firmware lives in [firmware/](firmware/). It is a PlatformIO project for the ELEGOO ESP32 DevKit, with BLE RuuviTag sensing, inverted 5 kHz speed PWM, fail-safe relay control, a local web UI, and an optional illuminated button on GPIO27 and GPIO14 for Boost, Defrost, and status.
