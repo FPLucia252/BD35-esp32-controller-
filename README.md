@@ -20,7 +20,7 @@ K1 is an Omron `G6K-2F-Y-DC5` DPDT relay with gold contacts. When the coil is of
 
 Q2 is an `MMBT3904` open-collector NPN. It switches T to C with inverted 5 kHz PWM. 100% duty is 2,000 RPM. Low duty is 3,500 RPM Boost. That inverted polarity matches how the `101N0212` reads the T-C current.
 
-The board is now 25 placed parts (13 unique LCSC parts). The new bits are a 4-pin JST-XH `J8` connector (`B4B-XH-A`, `C144395`) and `Q3` (`MMBT3904`), a low-side 5 V PWM driver for a remote 3-6 V illuminated angel-ring momentary pushbutton. Pinout is `1=+5V Red`, `2=LED- Black`, `3=BTN Blue` to `GPIO27` with a 3.3 V pull-up and debounce, `4=GND Green`.
+There is a 4-pin JST-XH header (`J8`, `B4B-XH-A`, `C144395`) for a remote 3-6 V illuminated angel-ring momentary pushbutton, so Boost, Defrost, and the status glow can live outside the cabinet. `Q3` (`MMBT3904`) handles low-side 5 V PWM dimming from `GPIO14`, and `GPIO27` reads the switch through a 3.3 V pull-up and debounce filter. Pinout is `1=+5V Red`, `2=LED- Black`, `3=BTN Blue`, `4=GND Green`. The whole board comes out to 25 placed parts (13 unique LCSC parts).
 
 ## Wiring
 
@@ -48,6 +48,6 @@ A few people already did the hard part of proving this compressor can be driven 
 
 ## Where this actually is
 
-Hardware rev 1, pre-fab, now with the J8 button/LED update. KiCad ERC came back 0/0, DRC had 0 violations, the parts were checked against manufacturer datasheets, and Atopile did an independent netlist and numeric check in `hardware/atopile/`. Before ordering, check J8 orientation in JLCPCB's live 3D preview.
+Hardware rev 1, pre-fab. KiCad ERC came back 0/0, DRC had 0 violations, the parts were checked against manufacturer datasheets, and Atopile did an independent netlist and numeric check in `hardware/atopile/`. Before ordering, check J8 orientation in JLCPCB's live 3D preview.
 
-Firmware lives in [firmware/](firmware/), and that code is already on `main`. It is a PlatformIO project for the ELEGOO ESP32 DevKit, with BLE RuuviTag sensing, inverted 5 kHz speed PWM, fail-safe relay control, a local web UI, and a 3-6 V angel-ring button on J8. GPIO27 reads the button. GPIO14 PWMs the ring LED through Q3 for Boost, Defrost, idle glow, and fault flash.
+Firmware lives in [firmware/](firmware/). It is a PlatformIO project for the ELEGOO ESP32 DevKit, with BLE RuuviTag sensing, inverted 5 kHz speed PWM, fail-safe relay control, a local web UI, and a 3-6 V angel-ring button on J8. GPIO27 reads the button. GPIO14 PWMs the ring LED through Q3 for Boost, Defrost, idle glow, and fault flash.
