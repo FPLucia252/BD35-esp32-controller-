@@ -1,0 +1,30 @@
+# KiCad
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+_autosave-*
+\#auto_saved_files#
+fp-info-cache
+*.lck
+*.kicad_dru.bak
+
+# Atopile
+.build/
+.ato/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.idea/
+.vscode/

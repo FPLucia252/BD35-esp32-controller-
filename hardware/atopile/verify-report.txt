@@ -1,0 +1,55 @@
+== Design checks (numeric evaluation of checks.ato) ==
+  values: must-operate 23C 4.000 V, 60C 4.582 V, 70C 4.739 V
+  values: coil voltage worst untrimmed 4.600 V (margin +0.018 V vs 60C), trimmed 5.1 V 4.800 V (margin +0.218 V vs 60C, +0.061 V vs 70C)
+  values: Icoil max 23.91 mA, Iled max 2.53 mA, IQ1 26.44 mA; IB typ 5.40 mA, IB min(VOH 2.64 V) 3.99 mA, GPIO25 source 5.48 mA; Q2 IB min 1.83 mA
+  values: forced beta Q1 typ 4.9, Q1 min 6.6, Q2 (5 mA) 2.7
+  [PASS] trimmed supply max 5.2 V + 25 mV ripple < D3 standoff 6.0 V
+  [PASS] untrimmed supply max 5.10 V + 25 mV ripple < D3 standoff 6.0 V
+  [PASS] supply max 5.2 V < C1 rating 16 V
+  [PASS] supply max 5.2 V < C2 rating 50 V
+  [PASS] coil V worst TRIMMED (5.1 - 0.3 = 4.80 V) > hot must-operate 60C
+  [PASS] coil V worst UNTRIMMED (4.9 - 0.3 = 4.60 V) > hot must-operate 60C  -> margin only +0.018 V; fails at 70C (4.74 V) -> trim to 5.1-5.2 V
+  [PASS] coil V worst TRIMMED > hot must-operate 70C
+  [PASS] coil V max 5.2 V < K1 max coil voltage 7.5 V
+  [PASS] Q1 forced beta (typ GPIO 3.3 V) < 10 (datasheet saturation test IC/IB = 10)  -> computed 4.9
+  [PASS] Q1 forced beta (min GPIO VOH 2.64 V) < 10 (datasheet saturation test IC/IB = 10)  -> computed 6.6
+  [PASS] Q1 forced beta < hFE min 100 (device is in saturation, but Vce(sat) <= 0.3 V not guaranteed above IC/IB = 10)
+  [PASS] GPIO25 source current < 20 mA (ESP32 pin capability)  -> 5.48 mA
+  [PASS] Q2 forced beta at 5 mA Secop T current < 10
+  [INFO] coil V worst UNTRIMMED > must-operate 70C (4.739 V): NO (margin -0.139 V)
+  [INFO] supply needed at J1 for 70C must-operate incl. 0.3 V Vce(sat): 5.04 V
+
+== Component / LCSC / net cross-check: Atopile vs carrier-v1 ==
+  [PASS] Atopile has 18 components  -> 18
+  [PASS] carrier-v1 schematic has 18 components  -> 18
+  [PASS] same designator set  -> only ato: [], only kicad: []
+  [PASS] LCSC ID identical for every designator
+  [PASS] 12 distinct LCSC parts in both  -> ato 12, kicad 12
+  [PASS] Atopile BOM == carrier-v1 JLCPCB BOM (designator -> LCSC)  -> 18 vs 18 designators
+  [PASS] footprint identical for every electrical designator
+  [INFO] carrier-v1 PCB also has mechanical holes not modelled in Atopile: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
+  [PASS] same set of pads  -> only ato [], only kicad []
+  [PASS] net partition identical (every pad grouped exactly as in carrier-v1)
+  nets in carrier-v1: 38 (13 connected nets + 25 unconnected pins); Atopile: 38
+
+  Connected nets (carrier-v1 name -> pads) and Atopile net name:
+    +5V            ato:1          C1.1 C2.1 D1.1 D3.1 J1.1 J4.15 K1.1 R5.1
+    /COIL_LOW      ato:coil_low   D1.2 D2.1 K1.8 Q1.3
+    /COMP_PWM      ato:comp_pwm   J4.9 R2.1
+    /PWM_SINK      ato:pwm_sink   K1.4 Q2.3
+    /RELAY_EN      ato:relay_en   J4.8 R1.1
+    /SECOP_C       ato:secop_c    J2.2 K1.6
+    /SECOP_T       ato:secop_t    J2.1 K1.3
+    /THERM_C       ato:therm_c    J3.2 K1.7
+    /THERM_T       ato:therm_t    J3.1 K1.2
+    GND            ato:2          C1.2 C2.2 D3.2 J1.2 J4.14 J5.14 K1.5 Q1.2 Q2.2 R3.2 R4.2
+    Net-(D2-A)     ato:led_a      D2.2 R5.2
+    Net-(Q1-B)     ato:q1_b       Q1.1 R1.2 R3.1
+    Net-(Q2-B)     ato:q2_b       Q2.1 R2.2 R4.1
+  [PASS] polarity: D1 cathode (1) on +5V, anode (2) on COIL_LOW
+  [PASS] polarity: D3 cathode (1) on +5V, anode (2) on GND
+  [PASS] polarity: D2 cathode (1) on COIL_LOW, anode (2) on R5
+  [PASS] polarity: C1 + (1) on +5V
+  [PASS] polarity: K1 coil + (1) on +5V, coil - (8) on COIL_LOW
+
+RESULT: ALL CHECKS PASSED

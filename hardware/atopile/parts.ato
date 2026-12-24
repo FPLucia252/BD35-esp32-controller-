@@ -1,0 +1,147 @@
+"""carrier-v1 atomic parts: explicit manufacturer, MPN and LCSC part numbers + KiCad footprints.
+Explicit parts are used because atopile 0.15.8 generic pickers need an atopile account sign-in.
+Footprints are copies of the KiCad 9 standard library plus the carrier-v1 local ATen_Carrier footprints,
+stored in ./footprints (ato resolves footprint paths relative to the .ato file).
+Pin numbering follows the KiCad footprint / carrier-v1 schematic, so pad N here == pad N in carrier-v1.
+Diodes/LED/TVS: pad 1 = cathode (K), pad 2 = anode (A). Electrolytic C1: pad 1 = +.
+MMBT3904: 1 = B, 2 = E, 3 = C. Omron G6K-2F-Y: 1 = coil +, 8 = coil -, 3 = COM1, 2 = NC1, 4 = NO1,
+6 = COM2, 7 = NC2, 5 = NO2.
+"""
+import is_atomic_part
+import has_part_picked
+import has_designator_prefix
+
+component R_1K:
+    """1 kohm 1% 0603 | UNI-ROYAL 0603WAF1001T5E | LCSC C21190"""
+    trait is_atomic_part<manufacturer="UNI-ROYAL", partnumber="0603WAF1001T5E", footprint="R_0603_1608Metric.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C21190", manufacturer="UNI-ROYAL", partno="0603WAF1001T5E">
+    trait has_designator_prefix<prefix="R">
+    pin 1
+    pin 2
+    resistance: ohm
+    resistance = 1kohm +/- 1%
+
+component R_470R:
+    """470 ohm 1% 0603 | UNI-ROYAL 0603WAF4700T5E | LCSC C23179"""
+    trait is_atomic_part<manufacturer="UNI-ROYAL", partnumber="0603WAF4700T5E", footprint="R_0603_1608Metric.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C23179", manufacturer="UNI-ROYAL", partno="0603WAF4700T5E">
+    trait has_designator_prefix<prefix="R">
+    pin 1
+    pin 2
+    resistance: ohm
+    resistance = 470ohm +/- 1%
+
+component R_10K:
+    """10 kohm 1% 0603 | UNI-ROYAL 0603WAF1002T5E | LCSC C25804"""
+    trait is_atomic_part<manufacturer="UNI-ROYAL", partnumber="0603WAF1002T5E", footprint="R_0603_1608Metric.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C25804", manufacturer="UNI-ROYAL", partno="0603WAF1002T5E">
+    trait has_designator_prefix<prefix="R">
+    pin 1
+    pin 2
+    resistance: ohm
+    resistance = 10kohm +/- 1%
+
+component C_100N_50V:
+    """100 nF 50 V X7R 0603 | YAGEO CC0603KRX7R9BB104 | LCSC C14663"""
+    trait is_atomic_part<manufacturer="YAGEO", partnumber="CC0603KRX7R9BB104", footprint="C_0603_1608Metric.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C14663", manufacturer="YAGEO", partno="CC0603KRX7R9BB104">
+    trait has_designator_prefix<prefix="C">
+    pin 1
+    pin 2
+    capacitance: F
+    max_voltage: V
+    capacitance = 100nF +/- 10%
+    max_voltage = 50V
+
+component C_100U_16V:
+    """100 uF 16 V aluminium electrolytic SMD D6.3x5.4, pad 1 = + | KNSCHA RVT100UF16V67RV0016 | LCSC C2887276"""
+    trait is_atomic_part<manufacturer="KNSCHA", partnumber="RVT100UF16V67RV0016", footprint="CP_Elec_6.3x5.4.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C2887276", manufacturer="KNSCHA", partno="RVT100UF16V67RV0016">
+    trait has_designator_prefix<prefix="C">
+    pin 1
+    pin 2
+    capacitance: F
+    max_voltage: V
+    capacitance = 100uF +/- 20%
+    max_voltage = 16V
+
+component D_1N4148W:
+    """75 V 150 mA switching diode, flyback, pad 1 = cathode | 1N4148W | LCSC C81598"""
+    trait is_atomic_part<manufacturer="ST(Semtech)", partnumber="1N4148W", footprint="D_SOD-123.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C81598", manufacturer="ST(Semtech)", partno="1N4148W">
+    trait has_designator_prefix<prefix="D">
+    pin 1
+    pin 2
+
+component LED_GREEN_0805:
+    """green 0805 LED, pad 1 = cathode | Hubei KENTO KT-0805G | LCSC C2297"""
+    trait is_atomic_part<manufacturer="Hubei KENTO", partnumber="KT-0805G", footprint="LED_0805_2012Metric.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C2297", manufacturer="Hubei KENTO", partno="KT-0805G">
+    trait has_designator_prefix<prefix="D">
+    pin 1
+    pin 2
+
+component TVS_SMAJ6V0A:
+    """6.0 V unidirectional TVS 400 W, pad 1 = cathode | MDD SMAJ6.0A | LCSC C364284"""
+    trait is_atomic_part<manufacturer="MDD", partnumber="SMAJ6.0A", footprint="D_SMA.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C364284", manufacturer="MDD", partno="SMAJ6.0A">
+    trait has_designator_prefix<prefix="D">
+    pin 1
+    pin 2
+    standoff_voltage: V
+    standoff_voltage = 6.0V
+
+component Q_MMBT3904:
+    """NPN 40 V 200 mA SOT-23, 1 = B, 2 = E, 3 = C | Jiangsu Changjing MMBT3904 | LCSC C20526"""
+    trait is_atomic_part<manufacturer="Jiangsu Changjing", partnumber="MMBT3904", footprint="SOT-23.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C20526", manufacturer="Jiangsu Changjing", partno="MMBT3904">
+    trait has_designator_prefix<prefix="Q">
+    signal b ~ pin 1
+    signal e ~ pin 2
+    signal c ~ pin 3
+
+component K_G6K_2F_Y_DC5:
+    """Omron G6K-2F-Y DC5 polarised DPDT signal relay, gold-clad contacts, SMD.
+    1 coil +, 8 coil -, 3 COM1, 2 NC1, 4 NO1, 6 COM2, 7 NC2, 5 NO2 | LCSC C326376"""
+    trait is_atomic_part<manufacturer="Omron", partnumber="G6K-2F-Y-DC5", footprint="Relay_DPDT_Omron_G6K-2F-Y.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C326376", manufacturer="Omron", partno="G6K-2F-Y-DC5">
+    trait has_designator_prefix<prefix="K">
+    signal coil_pos ~ pin 1
+    signal nc1 ~ pin 2
+    signal com1 ~ pin 3
+    signal no1 ~ pin 4
+    signal no2 ~ pin 5
+    signal com2 ~ pin 6
+    signal nc2 ~ pin 7
+    signal coil_neg ~ pin 8
+    coil_resistance: ohm
+    coil_resistance = 237ohm +/- 10%
+
+component J_TB_2P_508:
+    """2-pin 5.08 mm screw terminal | Ningbo Kangnex WJ500V-5.08-2P | LCSC C8465"""
+    trait is_atomic_part<manufacturer="Ningbo Kangnex", partnumber="WJ500V-5.08-2P", footprint="TerminalBlock_WJ500V-5.08-2P_1x02_P5.08mm_Horizontal.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C8465", manufacturer="Ningbo Kangnex", partno="WJ500V-5.08-2P">
+    trait has_designator_prefix<prefix="J">
+    pin 1
+    pin 2
+
+component J_SOCKET_1X15:
+    """1x15 female header 2.54 mm, 8.5 mm high, 1.05 mm drill | Megastar ZX-PM2.54-1-15PY | LCSC C7499333"""
+    trait is_atomic_part<manufacturer="Megastar", partnumber="ZX-PM2.54-1-15PY", footprint="PinSocket_1x15_P2.54mm_Vertical_Drill1.05mm.kicad_mod", symbol="">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C7499333", manufacturer="Megastar", partno="ZX-PM2.54-1-15PY">
+    trait has_designator_prefix<prefix="J">
+    pin 1
+    pin 2
+    pin 3
+    pin 4
+    pin 5
+    pin 6
+    pin 7
+    pin 8
+    pin 9
+    pin 10
+    pin 11
+    pin 12
+    pin 13
+    pin 14
+    pin 15

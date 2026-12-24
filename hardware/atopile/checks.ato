@@ -1,0 +1,118 @@
+"""carrier-v1 electrical design checks written as Atopile assertions with real units.
+
+IMPORTANT limitation (confirmed on v3.4 and re-tested here): atopile 0.15.8 parses assertions and
+checks unit consistency, but does not evaluate whether the inequality is numerically true.
+tools_verify.py therefore evaluates every check below numerically (and fails the run if one is violated),
+and also evaluates deliberately inverted "negative control" assertions to prove the limitation.
+"""
+
+module ConstraintChecks:
+    # ---- supply (MEAN WELL DDR-15G-5: 5.0 V +/-2 %, ripple 50 mVpp; trim range 4.5-5.5 V)
+    v_sup_nom: V
+    v_sup_min_untrimmed: V
+    v_sup_max_untrimmed: V
+    v_sup_trim_min: V
+    v_sup_trim_max: V
+    v_ripple_pk: V
+
+    # ---- D3 SMAJ6.0A, C1 100uF 16V, C2 100nF 50V
+    v_tvs_standoff: V
+    v_c1_rated: V
+    v_c2_rated: V
+
+    # ---- K1 Omron G6K-2F-Y DC5 coil
+    v_coil_rated: V
+    v_must_operate_23c: V
+    v_must_operate_60c: V
+    v_must_operate_70c: V
+    v_coil_max: V
+    r_coil_nom: ohm
+    r_coil_min: ohm
+    r_coil_max: ohm
+
+    # ---- Q1/Q2 MMBT3904
+    v_q_vce_sat_max: V
+    v_q_vbe_on: V
+    v_gpio_high_typ: V
+    v_gpio_high_min: V
+    r_base_q1: ohm
+    r_base_q2: ohm
+    r_pulldown: ohm
+
+    # ---- derived
+    v_coil_worst_untrimmed: V
+    v_coil_worst_trimmed: V
+    v_coil_best: V
+    i_coil_max: A
+    i_led_max: A
+    i_q1_max: A
+    i_b_q1_typ: A
+    i_b_q1_min: A
+    beta_forced_q1_typ: dimensionless
+    beta_forced_q1_min: dimensionless
+    i_secop_t_max: A
+    i_b_q2_min: A
+    beta_forced_q2: dimensionless
+    beta_sat_spec: dimensionless
+
+    v_sup_nom = 5.0V
+    v_sup_min_untrimmed = 5.0V * 0.98
+    v_sup_max_untrimmed = 5.0V * 1.02
+    v_sup_trim_min = 5.1V
+    v_sup_trim_max = 5.2V
+    v_ripple_pk = 25mV
+
+    v_tvs_standoff = 6.0V
+    v_c1_rated = 16V
+    v_c2_rated = 50V
+
+    v_coil_rated = 5.0V
+    v_must_operate_23c = 0.80 * v_coil_rated
+    # copper +0.393 %/K: 4.0 V * (1 + 0.00393 * 37) = 4.582 V; * (1 + 0.00393 * 47) = 4.739 V
+    v_must_operate_60c = 4.582V
+    v_must_operate_70c = 4.739V
+    v_coil_max = 1.5 * v_coil_rated
+    r_coil_nom = 237ohm
+    r_coil_min = 237ohm * 0.9
+    r_coil_max = 237ohm * 1.1
+
+    v_q_vce_sat_max = 0.3V
+    v_q_vbe_on = 0.75V
+    v_gpio_high_typ = 3.3V
+    v_gpio_high_min = 2.64V      # ESP32 VOH min = 0.8 * VDD, VDD 3.3 V
+    r_base_q1 = 470ohm * 0.99
+    r_base_q2 = 1kohm * 0.99
+    r_pulldown = 10kohm * 0.99   # lowest pulldown steals the most base current
+
+    # ---- supply rail vs part ratings
+    assert v_sup_trim_max + v_ripple_pk < v_tvs_standoff
+    assert v_sup_max_untrimmed + v_ripple_pk < v_tvs_standoff
+    assert v_sup_trim_max < v_c1_rated
+    assert v_sup_trim_max < v_c2_rated
+
+    # ---- K1 coil voltage after Q1 saturation
+    v_coil_worst_untrimmed = v_sup_min_untrimmed - v_q_vce_sat_max
+    v_coil_worst_trimmed = v_sup_trim_min - v_q_vce_sat_max
+    v_coil_best = v_sup_trim_max + 0V
+    assert v_coil_worst_trimmed > v_must_operate_60c
+    assert v_coil_worst_untrimmed > v_must_operate_60c
+    assert v_coil_worst_trimmed > v_must_operate_70c
+    assert v_coil_best < v_coil_max
+
+    # ---- Q1 base drive / saturation: coil (low R) + LED
+    i_coil_max = (v_sup_trim_max - 0.1V) / r_coil_min
+    i_led_max = (v_sup_trim_max - 2.6V - 0.1V) / (1kohm * 0.99)
+    i_q1_max = i_coil_max + i_led_max
+    i_b_q1_typ = (v_gpio_high_typ - v_q_vbe_on) / r_base_q1 - v_q_vbe_on / r_pulldown
+    i_b_q1_min = (v_gpio_high_min - v_q_vbe_on) / r_base_q1 - v_q_vbe_on / r_pulldown
+    beta_forced_q1_typ = i_q1_max / i_b_q1_typ
+    beta_forced_q1_min = i_q1_max / i_b_q1_min
+    beta_sat_spec = 10          # datasheet saturation test: IC 50 mA, IB 5 mA
+    assert beta_forced_q1_typ < beta_sat_spec
+    assert beta_forced_q1_min < beta_sat_spec
+
+    # ---- Q2 base drive / saturation against Secop T pull-up current 2-5 mA
+    i_secop_t_max = 5mA
+    i_b_q2_min = (v_gpio_high_min - v_q_vbe_on) / r_base_q2 - v_q_vbe_on / r_pulldown
+    beta_forced_q2 = i_secop_t_max / i_b_q2_min
+    assert beta_forced_q2 < beta_sat_spec

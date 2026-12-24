@@ -1,0 +1,125 @@
+"""S/V A Ten - ESP32 DevKit carrier board carrier-v1, re-expressed in Atopile for cross-checking.
+
+Plug-in 30-pin ESP32 DevKit (J4 left row, J5 right row), one Omron G6K-2F-Y DPDT gold-contact
+fail-safe relay K1 and an NPN 5 kHz PWM speed stage Q2. 12 V marine power stays off-board in the
+isolated MEAN WELL DDR-15G-5.
+
+K1 de-energised (fail-safe): COM1-NC1 = SECOP_T -> THERM_T, COM2-NC2 = SECOP_C -> THERM_C.
+K1 energised (GPIO25 high, Q1 on): COM1-NO1 = SECOP_T -> Q2 collector, COM2-NO2 = SECOP_C -> GND.
+"""
+from "parts.ato" import R_1K
+from "parts.ato" import R_470R
+from "parts.ato" import R_10K
+from "parts.ato" import C_100N_50V
+from "parts.ato" import C_100U_16V
+from "parts.ato" import D_1N4148W
+from "parts.ato" import LED_GREEN_0805
+from "parts.ato" import TVS_SMAJ6V0A
+from "parts.ato" import Q_MMBT3904
+from "parts.ato" import K_G6K_2F_Y_DC5
+from "parts.ato" import J_TB_2P_508
+from "parts.ato" import J_SOCKET_1X15
+from "checks.ato" import ConstraintChecks
+
+module CarrierV1:
+    checks = new ConstraintChecks
+
+    # ---- connectors
+    j1 = new J_TB_2P_508      # 1 = +5V IN, 2 = GND
+    j2 = new J_TB_2P_508      # 1 = SECOP T, 2 = SECOP C
+    j3 = new J_TB_2P_508      # 1 = THERM T, 2 = THERM C
+    j4 = new J_SOCKET_1X15    # left DevKit row: 1 EN ... 8 GPIO25, 9 GPIO26, 14 GND, 15 VIN
+    j5 = new J_SOCKET_1X15    # right DevKit row: 1 D23 ... 14 GND, 15 3V3 (NC)
+
+    # ---- relay and drivers
+    k1 = new K_G6K_2F_Y_DC5
+    q1 = new Q_MMBT3904       # relay coil driver
+    q2 = new Q_MMBT3904       # Secop T PWM sink
+    r1 = new R_470R           # GPIO25 -> Q1 base (470 ohm for hard saturation)
+    r3 = new R_10K            # Q1 base pulldown
+    r2 = new R_1K             # GPIO26 -> Q2 base
+    r4 = new R_10K            # Q2 base pulldown
+
+    # ---- coil suppression / indicator
+    d1 = new D_1N4148W        # flyback across coil
+    d2 = new LED_GREEN_0805   # "ESP32 in control"
+    r5 = new R_1K             # LED series resistor
+
+    # ---- supply protection / decoupling
+    d3 = new TVS_SMAJ6V0A
+    c1 = new C_100U_16V
+    c2 = new C_100N_50V
+
+    # ---- nets
+    signal p5v
+    signal gnd
+    signal coil_low
+    signal relay_en
+    signal comp_pwm
+    signal pwm_sink
+    signal secop_t
+    signal secop_c
+    signal therm_t
+    signal therm_c
+    signal led_a
+    signal q1_b
+    signal q2_b
+
+    # J1 +5V IN / GND
+    j1.1 ~ p5v
+    j1.2 ~ gnd
+
+    # supply caps and TVS (cathode to +5V)
+    c1.1 ~ p5v
+    c1.2 ~ gnd
+    c2.1 ~ p5v
+    c2.2 ~ gnd
+    d3.1 ~ p5v
+    d3.2 ~ gnd
+
+    # DevKit sockets
+    j4.15 ~ p5v       # VIN
+    j4.14 ~ gnd
+    j4.8 ~ relay_en   # GPIO25
+    j4.9 ~ comp_pwm   # GPIO26
+    j5.14 ~ gnd
+
+    # K1 coil: + on pin 1, - on pin 8 (polarised -Y coil)
+    k1.coil_pos ~ p5v
+    k1.coil_neg ~ coil_low
+    d1.1 ~ p5v        # flyback cathode
+    d1.2 ~ coil_low   # flyback anode
+    r5.1 ~ p5v
+    r5.2 ~ led_a
+    d2.2 ~ led_a      # LED anode
+    d2.1 ~ coil_low   # LED cathode
+    q1.c ~ coil_low
+    q1.e ~ gnd
+
+    # Q1 base drive
+    relay_en ~ r1.1
+    r1.2 ~ q1_b
+    q1_b ~ q1.b
+    q1_b ~ r3.1
+    r3.2 ~ gnd
+
+    # Q2 base drive and sink
+    comp_pwm ~ r2.1
+    r2.2 ~ q2_b
+    q2_b ~ q2.b
+    q2_b ~ r4.1
+    r4.2 ~ gnd
+    q2.e ~ gnd
+    q2.c ~ pwm_sink
+
+    # K1 contacts
+    j2.1 ~ secop_t
+    j2.2 ~ secop_c
+    j3.1 ~ therm_t
+    j3.2 ~ therm_c
+    k1.com1 ~ secop_t
+    k1.nc1 ~ therm_t
+    k1.no1 ~ pwm_sink
+    k1.com2 ~ secop_c
+    k1.nc2 ~ therm_c
+    k1.no2 ~ gnd

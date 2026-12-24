@@ -1,0 +1,40 @@
+# carrier-v1 in Atopile - build and cross-check report
+
+Built 24 Dec 2026, about 9:34 AM Nassau time, with atopile 0.15.8 (`/home/box/.local/bin/ato`, the existing install).
+R1 was changed to 470 ohm in both the Atopile design and carrier-v1; `ref/` holds a fresh snapshot of carrier-v1.
+The snapshot matches the live carrier-v1 schematic, PCB and JLCPCB BOM by sha256 at the end of the run.
+
+## Build
+    ato build --no-standardize-designators
+Result: success, 0 errors, 1 harmless warning ("No pickers and no footprint for CarrierV1.checks", the checks module is not a physical part).
+Log: build-log.txt
+
+## Assertion caveat
+atopile 0.15.8 checks assertion units but not assertion truth. negctl/ contains deliberately false assertions
+(`assert 1V > 2V`, `assert 5.2V < 5.0V`, `x = 5V; assert x within 4V to 4.5V`) and all of them build successfully.
+A unit mismatch (`1V > 2A`) does fail. So "ato build succeeded" does not prove the checks hold.
+tools_verify.py evaluates every check numerically; output in verify-report.txt.
+
+## Cross-check vs carrier-v1 (verify-report.txt)
+- 18 components in both (C1 C2 D1 D2 D3 J1-J5 K1 Q1 Q2 R1-R5); BOM.md heading now reads "18 placed parts per board".
+- Designators came out identical to carrier-v1 (C1, D1, J1 ... R5).
+- LCSC ID identical for every designator, 12 distinct LCSC parts; Atopile BOM equals carrier-v1/jlcpcb/carrier-v1-bom.csv.
+- Footprint identical for every electrical designator.
+- Net partition identical: 38 nets (13 connected nets + 25 unconnected header pins), every pad grouped exactly as in the KiCad netlist.
+- Polarity confirmed: D1, D2, D3 cathodes, C1 +, K1 coil polarity and contact mapping (3 COM1 SECOP_T, 2 NC1 THERM_T, 4 NO1 PWM_SINK, 6 COM2 SECOP_C, 7 NC2 THERM_C, 5 NO2 GND).
+- Not modelled: mechanical holes H1-H6 (no electrical nets).
+- Cosmetic: Atopile named the +5V and GND nets "1" and "2" (after a pin name). Connectivity is unaffected.
+
+## Electrical findings
+Updated 24 Dec 2026, about 9:40 AM Nassau time, after R1 was changed from 1 kohm (C21190) to 470 ohm (C23179).
+1. Q1 base drive: resolved. With R1 = 470 ohm from 3.3 V GPIO25 and R3 10k pulldown, IB is about 5.40 mA at GPIO 3.3 V
+   and about 3.99 mA at the ESP32 minimum VOH of 2.64 V (R1 -1 %, R3 -1 %). Q1 collector current is up to about 26.4 mA
+   (coil at 5.2 V, coil -10 %, plus D2 LED). Forced beta IC/IB is about 4.9 typical and about 6.6 worst case, below the
+   IC/IB = 10 at which the MMBT3904 datasheet guarantees VCE(sat) <= 0.3 V. GPIO25 source current is about 5.5 mA.
+   (Before the change, with R1 1 kohm, forced beta was about 10.6 typical / 14.4 worst case.)
+2. Hot-coil margin confirms the earlier review. Must-operate rises from 4.00 V at 23 C to about 4.58 V at 60 C and
+   4.74 V at 70 C (copper +0.393 %/K). Worst case untrimmed: 4.90 V supply - 0.3 V VCE(sat) = 4.60 V, only +0.02 V over
+   the 60 C figure and 0.14 V short at 70 C, before finding 1. Trimmed to 5.1 V: 4.80 V, +0.22 V at 60 C and +0.06 V at 70 C.
+   So the 5.1-5.2 V trim is needed, and it should be checked at the highest compartment temperature.
+3. Supply vs ratings passes: 5.2 V + 25 mV ripple < D3 standoff 6.0 V, < C1 16 V, < C2 50 V, < K1 coil max 7.5 V.
+4. Q2 passes easily: forced beta about 2.7 at 5 mA Secop T current.
